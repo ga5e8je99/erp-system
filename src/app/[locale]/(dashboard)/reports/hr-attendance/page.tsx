@@ -5,7 +5,7 @@ import { HrAttendanceView } from "@/features/reports/components/hr-attendance-vi
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "تقرير ملخص حضور الموظفين | Masar ERP",
+  title: "تقرير ملخص حضور الموظفين | Tikal Demo",
 };
 
 interface PageProps {

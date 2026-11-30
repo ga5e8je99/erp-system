@@ -46,7 +46,7 @@ export function PrintablePO({ order }: PrintablePoProps) {
         <div className="flex justify-between items-start border-b pb-6">
           <div>
             <h1 className="text-2xl font-bold text-primary">
-              شركة مسار للتجارة والتوزيع
+              تيكال لأنظمة المياه والري
             </h1>
             <p className="text-xs text-muted-foreground mt-0.5">
               Masar Trading & Distribution Co.

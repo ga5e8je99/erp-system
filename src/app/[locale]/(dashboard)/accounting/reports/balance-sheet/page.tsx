@@ -7,7 +7,7 @@ import { BalanceSheetReportView } from "@/features/accounting/components/balance
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("accounting.reports");
   return {
-    title: `${t("balanceSheetTitle")} | Masar ERP`,
+    title: `${t("balanceSheetTitle")} | Tikal Demo`,
   };
 }
 

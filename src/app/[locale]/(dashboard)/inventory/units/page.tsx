@@ -5,7 +5,7 @@ import { UnitsTable } from "@/features/inventory/components/units-table";
 import { getUnits } from "@/features/inventory/queries/units";
 
 export const metadata: Metadata = {
-  title: "وحدات القياس | Masar ERP",
+  title: "وحدات القياس | Tikal Demo",
 };
 
 export default async function UnitsPage() {

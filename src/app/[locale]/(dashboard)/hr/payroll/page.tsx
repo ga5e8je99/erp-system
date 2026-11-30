@@ -9,7 +9,7 @@ import { PayrollRunsTable } from "@/features/hr/components/payroll-runs-table";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("hr.payroll");
   return {
-    title: `${t("title")} | Masar ERP`,
+    title: `${t("title")} | Tikal Demo`,
     description: t("description"),
   };
 }

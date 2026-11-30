@@ -19,9 +19,9 @@ export default function RootNotFound() {
               الصفحة غير موجودة | Page Not Found
             </h2>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              تعذر العثور على المسار المطلوب في نظام مسار لإدارة الموارد.
+              تعذر العثور على المسار المطلوب في تيكال لأنظمة المياه والري.
               <br />
-              Requested URL was not found in Masar ERP.
+              Requested URL was not found in Tikal Demo.
             </p>
           </div>
 

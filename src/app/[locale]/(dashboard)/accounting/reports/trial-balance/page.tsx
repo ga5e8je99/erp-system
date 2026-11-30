@@ -7,7 +7,7 @@ import { TrialBalanceReportView } from "@/features/accounting/components/trial-b
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("accounting.reports");
   return {
-    title: `${t("trialBalanceTitle")} | Masar ERP`,
+    title: `${t("trialBalanceTitle")} | Tikal Demo`,
   };
 }
 

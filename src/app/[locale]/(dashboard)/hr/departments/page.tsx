@@ -11,7 +11,7 @@ import { PositionsTable } from "@/features/hr/components/positions-table";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("hr.departments");
   return {
-    title: `${t("title")} | Masar ERP`,
+    title: `${t("title")} | Tikal Demo`,
     description: t("description"),
   };
 }

@@ -106,7 +106,7 @@ function parseEnv(): Env {
     (rawDatabaseUrl.includes("localhost") || rawDatabaseUrl.includes("127.0.0.1"))
   ) {
     logger.warn(
-      "[Masar ERP] VERCEL DEPLOYMENT WARNING: DATABASE_URL is set to localhost. Database queries will fail until a cloud PostgreSQL URL is configured."
+      "[Tikal Demo] VERCEL DEPLOYMENT WARNING: DATABASE_URL is set to localhost. Database queries will fail until a cloud PostgreSQL URL is configured."
     );
   }
 
@@ -140,7 +140,7 @@ function parseEnv(): Env {
 
   if (!parsed.success) {
     const issues = parsed.error.issues.map((i) => `  ⚠️ ${i.path.join(".")}: ${i.message}`).join("\n");
-    logger.warn({ issues }, "[Masar ERP] ENVIRONMENT VARIABLES WARNING: Some variables are missing or use default fallback values");
+    logger.warn({ issues }, "[Tikal Demo] ENVIRONMENT VARIABLES WARNING: Some variables are missing or use default fallback values");
 
     if (!isBuildOrTest && process.env.NODE_ENV === "production") {
       throw new Error(`Startup failed due to invalid environment variables:\n${issues}`);

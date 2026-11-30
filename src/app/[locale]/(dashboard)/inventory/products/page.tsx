@@ -7,7 +7,7 @@ import { getCategories } from "@/features/inventory/queries/categories";
 import { getUnits } from "@/features/inventory/queries/units";
 
 export const metadata: Metadata = {
-  title: "المنتجات والأصناف | Masar ERP",
+  title: "المنتجات والأصناف | Tikal Demo",
 };
 
 interface ProductsPageProps {

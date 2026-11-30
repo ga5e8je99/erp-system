@@ -20,7 +20,7 @@ export async function getCompanySettings() {
   if (!settings) {
     settings = await db.companySettings.create({
       data: {
-        name: "شركة مسار للتجارة والتوزيع",
+        name: "تيكال لأنظمة المياه والري",
         currency: "EGP",
         currencySymbol: "ج.م",
         decimalPlaces: 2,

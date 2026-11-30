@@ -11,7 +11,7 @@ import { StockTransferTrigger } from "@/features/inventory/components/stock-tran
 import { StockMovementType } from "@prisma/client";
 
 export const metadata: Metadata = {
-  title: "تحويلات المخزون | Masar ERP",
+  title: "تحويلات المخزون | Tikal Demo",
 };
 
 interface TransfersPageProps {

@@ -66,7 +66,7 @@ export async function reportError(
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          text: `🚨 [Masar ERP Error] ${err.name}: ${err.message}`,
+          text: `🚨 [Tikal Demo Error] ${err.name}: ${err.message}`,
           details: errorPayload,
         }),
       });

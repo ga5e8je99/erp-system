@@ -31,7 +31,7 @@ export function generateZatcaTLV(
   }
 
   const parts = [
-    toTLV(1, sellerName || "شركة مسار للتجارة والتوزيع ذ.م.م"),
+    toTLV(1, sellerName || "تيكال لأنظمة المياه والري"),
     toTLV(2, vatNumber || "300098765400003"),
     toTLV(3, dateStr),
     toTLV(4, totalStr),

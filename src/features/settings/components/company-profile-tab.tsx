@@ -121,7 +121,7 @@ export function CompanyProfileTab({ form }: CompanyProfileTabProps) {
             </Label>
             <Input
               {...form.register("name")}
-              placeholder="شركة مسار للتجارة والتوزيع"
+              placeholder="تيكال لأنظمة المياه والري"
               className="text-xs h-9"
             />
             {form.formState.errors.name && (

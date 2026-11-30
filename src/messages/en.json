@@ -81,7 +81,7 @@
     "receipts": "Goods Receipts"
   },
   "search": {
-    "placeholder": "Quick search in Masar (Ctrl+K)...",
+    "placeholder": "Quick search in Tikal (Ctrl+K)...",
     "noResults": "No matching commands or pages found.",
     "modules": "Modules & Pages",
     "actions": "Quick Actions",
@@ -199,7 +199,7 @@
   },
   "designSystem": {
     "title": "Design System & App Shell",
-    "description": "Component gallery, color tokens, layout primitives, and interactive widgets for Masar ERP.",
+    "description": "Component gallery, color tokens, layout primitives, and interactive widgets for Tikal Demo.",
     "devOnlyBadge": "Development Review Only",
     "visualLanguage": "Visual Language & Tokens",
     "buttons": "Button Variants & States",

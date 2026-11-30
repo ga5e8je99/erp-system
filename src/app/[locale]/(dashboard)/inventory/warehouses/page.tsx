@@ -5,7 +5,7 @@ import { WarehousesTable } from "@/features/inventory/components/warehouses-tabl
 import { getWarehouses } from "@/features/inventory/queries/warehouses";
 
 export const metadata: Metadata = {
-  title: "المستودعات والفروع | Masar ERP",
+  title: "المستودعات والفروع | Tikal Demo",
 };
 
 export default async function WarehousesPage() {

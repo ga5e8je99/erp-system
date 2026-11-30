@@ -19,10 +19,10 @@ export async function generateMetadata({
 }: PayslipPrintPageProps): Promise<Metadata> {
   const { slipId } = await params;
   const payslip = await getPayslipById(slipId);
-  if (!payslip) return { title: "مفردات المرتب غير موجودة | Masar ERP" };
+  if (!payslip) return { title: "مفردات المرتب غير موجودة | Tikal Demo" };
 
   return {
-    title: `مفردات مرتب ${payslip.employee.fullName} (${payslip.payrollRun.month}/${payslip.payrollRun.year}) | Masar ERP`,
+    title: `مفردات مرتب ${payslip.employee.fullName} (${payslip.payrollRun.month}/${payslip.payrollRun.year}) | Tikal Demo`,
     description: "طباعة مفردات المرتب الرسمية",
   };
 }

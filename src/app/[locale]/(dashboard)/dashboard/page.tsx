@@ -9,7 +9,7 @@ import { DashboardSkeleton } from "@/features/dashboard/components/dashboard-ske
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "لوحة التحكم الرئيسية | Masar ERP",
+  title: "لوحة التحكم الرئيسية | Tikal Demo",
 };
 
 interface DashboardPageProps {

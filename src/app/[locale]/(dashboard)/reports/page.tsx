@@ -23,7 +23,7 @@ import {
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "مركز التقارير الشامل | Masar ERP",
+  title: "مركز التقارير الشامل | Tikal Demo",
 };
 
 interface ReportsHubProps {
@@ -226,7 +226,7 @@ export default async function ReportsHubPage({ params }: ReportsHubProps) {
         </h1>
         <p className="text-xs text-muted-foreground mt-1">
           {isArabic
-            ? "دليل شامل لجميع التقارير التشغيلية والمالية والمخزنية والإدارية لنظام مسار"
+            ? "دليل شامل لجميع التقارير التشغيلية والمالية والمخزنية والإدارية لنظام تيكال"
             : "Central gallery for operational, financial, inventory, and HR reporting"}
         </p>
       </div>

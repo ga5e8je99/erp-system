@@ -53,8 +53,8 @@ export function BackupTab() {
           </p>
           <p className="text-amber-800/90 dark:text-amber-300/80 leading-relaxed text-[11px]">
             {isArabic
-              ? "يحتوي نظام Masar ERP على سجلات مالية وحسابات موظفين حساسة. احرص على تشفير ملفات النسخ الاحتياطي عند النقل والتخزين، وحفظ نسخة خارجية معزولة (Offsite Backup) واختبار إجراءات الاستعادة دورياً للتأكد من سلامة البيانات."
-              : "Masar ERP stores critical financial and payroll data. Ensure backup archives are encrypted both at rest and in transit, archived to isolated offsite storage, and test restores quarterly to verify archive integrity."}
+              ? "يحتوي نظام Tikal Demo على سجلات مالية وحسابات موظفين حساسة. احرص على تشفير ملفات النسخ الاحتياطي عند النقل والتخزين، وحفظ نسخة خارجية معزولة (Offsite Backup) واختبار إجراءات الاستعادة دورياً للتأكد من سلامة البيانات."
+              : "Tikal Demo stores critical financial and payroll data. Ensure backup archives are encrypted both at rest and in transit, archived to isolated offsite storage, and test restores quarterly to verify archive integrity."}
           </p>
         </div>
       </div>

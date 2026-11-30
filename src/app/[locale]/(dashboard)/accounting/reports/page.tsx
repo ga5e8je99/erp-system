@@ -17,7 +17,7 @@ import { PageHeader } from "@/components/shared/page-header";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("accounting.reports");
   return {
-    title: `${t("hubTitle")} | Masar ERP`,
+    title: `${t("hubTitle")} | Tikal Demo`,
     description: t("hubDesc"),
   };
 }

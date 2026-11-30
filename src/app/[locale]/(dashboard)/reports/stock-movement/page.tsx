@@ -5,7 +5,7 @@ import { StockMovementView } from "@/features/reports/components/stock-movement-
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "تقرير ملخص حركة المخزون | Masar ERP",
+  title: "تقرير ملخص حركة المخزون | Tikal Demo",
 };
 
 interface PageProps {

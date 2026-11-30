@@ -5,7 +5,7 @@ import { InventoryValuationView } from "@/features/reports/components/inventory-
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "تقرير تقييم المخزون | Masar ERP",
+  title: "تقرير تقييم المخزون | Tikal Demo",
 };
 
 interface PageProps {

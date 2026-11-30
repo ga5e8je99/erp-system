@@ -148,7 +148,7 @@ export default async function LoginPage({ params }: LoginPageProps) {
         <div className="text-center text-xs text-muted-foreground lg:text-start flex flex-col sm:flex-row items-center justify-between gap-2 border-t pt-4">
           <span>{tCommon("appName")} — {tCommon("description")}</span>
           <span className="font-mono text-[11px] text-muted-foreground">
-            © {new Date().getFullYear()} Masar ERP v0.1.0
+            © {new Date().getFullYear()} Tikal Demo v0.1.0
           </span>
         </div>
       </div>

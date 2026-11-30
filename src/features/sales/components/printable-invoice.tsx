@@ -61,7 +61,7 @@ export function PrintableInvoice({
   const router = useRouter();
   const t = useTranslations("sales.invoices.printable");
 
-  const companyName = companySettings?.name || "شركة مسار للتجارة والتوزيع ذ.م.م";
+  const companyName = companySettings?.name || "تيكال لأنظمة المياه والري";
   const companyTaxNumber = companySettings?.taxNumber || "300098765400003";
   const companyAddress = companySettings?.address || "المملكة العربية السعودية - الرياض";
   const companyPhone = companySettings?.phone || "+966 11 234 5678";
@@ -131,7 +131,7 @@ export function PrintableInvoice({
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-2xl font-black text-teal-800">مسار ERP</span>
+                <span className="text-2xl font-black text-teal-800">تيكال ERP</span>
                 <span className="text-xs text-slate-500 uppercase tracking-widest">
                   | Masar Trading
                 </span>

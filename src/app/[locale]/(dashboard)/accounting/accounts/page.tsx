@@ -8,7 +8,7 @@ import { AccountsTreeView } from "@/features/accounting/components/accounts-tree
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("accounting.accounts");
   return {
-    title: `${t("title")} | Masar ERP`,
+    title: `${t("title")} | Tikal Demo`,
     description: t("description"),
   };
 }

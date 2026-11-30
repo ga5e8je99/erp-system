@@ -12,7 +12,7 @@ import { JournalEntriesTable } from "@/features/accounting/components/journal-en
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("accounting.journal");
   return {
-    title: `${t("title")} | Masar ERP`,
+    title: `${t("title")} | Tikal Demo`,
     description: t("description"),
   };
 }

@@ -103,7 +103,7 @@ export function PayslipPrintView({
               </div>
               <div>
                 <h1 className="text-xl font-bold text-foreground">
-                  {companySettings?.name || "نظام مسار لإدارة الموارد (Masar ERP)"}
+                  {companySettings?.name || "تيكال لأنظمة المياه والري"}
                 </h1>
                 <p className="text-xs text-muted-foreground">
                   {companySettings?.address || "جمهورية مصر العربية"}

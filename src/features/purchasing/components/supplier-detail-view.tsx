@@ -86,7 +86,7 @@ export function SupplierDetailView({ supplier }: SupplierDetailViewProps) {
                     balance > 0 ? "text-rose-600 dark:text-rose-400" : "text-foreground"
                   }`}
                 >
-                  {balance.toLocaleString(undefined, {
+                  {balance.toLocaleString("en-US", {
                     minimumFractionDigits: 2,
                   })}{" "}
                   ج.م
@@ -203,20 +203,20 @@ export function SupplierDetailView({ supplier }: SupplierDetailViewProps) {
                       </td>
                       <td className="py-2.5 px-3 text-end font-mono">
                         {entry.debit > 0
-                          ? entry.debit.toLocaleString(undefined, {
+                          ? entry.debit.toLocaleString("en-US", {
                               minimumFractionDigits: 2,
                             })
                           : "—"}
                       </td>
                       <td className="py-2.5 px-3 text-end font-mono">
                         {entry.credit > 0
-                          ? entry.credit.toLocaleString(undefined, {
+                          ? entry.credit.toLocaleString("en-US", {
                               minimumFractionDigits: 2,
                             })
                           : "—"}
                       </td>
                       <td className="py-2.5 px-3 text-end font-mono font-bold">
-                        {entry.runningBalance.toLocaleString(undefined, {
+                        {entry.runningBalance.toLocaleString("en-US", {
                           minimumFractionDigits: 2,
                         })}{" "}
                         ج.م
@@ -297,7 +297,7 @@ export function SupplierDetailView({ supplier }: SupplierDetailViewProps) {
                         <StatusBadge status={po.status} />
                       </td>
                       <td className="py-2.5 px-3 text-end font-mono font-medium">
-                        {po.total.toLocaleString(undefined, {
+                        {po.total.toLocaleString("en-US", {
                           minimumFractionDigits: 2,
                         })}{" "}
                         ج.م
@@ -392,17 +392,17 @@ export function SupplierDetailView({ supplier }: SupplierDetailViewProps) {
                         <StatusBadge status={inv.status} />
                       </td>
                       <td className="py-2.5 px-3 text-end font-mono font-medium">
-                        {inv.total.toLocaleString(undefined, {
+                        {inv.total.toLocaleString("en-US", {
                           minimumFractionDigits: 2,
                         })}
                       </td>
                       <td className="py-2.5 px-3 text-end font-mono text-emerald-600">
-                        {inv.paidAmount.toLocaleString(undefined, {
+                        {inv.paidAmount.toLocaleString("en-US", {
                           minimumFractionDigits: 2,
                         })}
                       </td>
                       <td className="py-2.5 px-3 text-end font-mono font-bold text-rose-600">
-                        {(inv.total - inv.paidAmount).toLocaleString(undefined, {
+                        {(inv.total - inv.paidAmount).toLocaleString("en-US", {
                           minimumFractionDigits: 2,
                         })}{" "}
                         ج.م
@@ -453,7 +453,7 @@ export function SupplierDetailView({ supplier }: SupplierDetailViewProps) {
                         {p.reference || "—"}
                       </td>
                       <td className="py-2.5 px-3 text-end font-mono font-bold text-emerald-600">
-                        {p.amount.toLocaleString(undefined, {
+                        {p.amount.toLocaleString("en-US", {
                           minimumFractionDigits: 2,
                         })}{" "}
                         ج.م

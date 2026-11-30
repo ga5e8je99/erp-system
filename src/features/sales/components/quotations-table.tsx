@@ -163,7 +163,7 @@ export function QuotationsTable({
         header: t("total"),
         cell: ({ row }) => (
           <span className="font-mono font-bold text-foreground">
-            {Number(row.original.total).toLocaleString(undefined, {
+            {Number(row.original.total).toLocaleString("en-US", {
               minimumFractionDigits: 2,
             })}{" "}
             ج.م

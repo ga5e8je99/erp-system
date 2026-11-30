@@ -197,7 +197,7 @@ export function InvoicesTable({
         header: t("total"),
         cell: ({ row }) => (
           <span className="font-mono font-bold text-foreground">
-            {Number(row.original.total).toLocaleString(undefined, {
+            {Number(row.original.total).toLocaleString("en-US", {
               minimumFractionDigits: 2,
             })}{" "}
             ج.م
@@ -212,7 +212,7 @@ export function InvoicesTable({
           return (
             <span className="font-mono text-xs text-emerald-700 dark:text-emerald-400 font-semibold">
               {paid > 0
-                ? `${paid.toLocaleString(undefined, { minimumFractionDigits: 2 })} ج.م`
+                ? `${paid.toLocaleString("en-US", { minimumFractionDigits: 2 })} ج.م`
                 : "—"}
             </span>
           );
@@ -232,7 +232,7 @@ export function InvoicesTable({
                 due > 0 ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground"
               }`}
             >
-              {due.toLocaleString(undefined, { minimumFractionDigits: 2 })} ج.م
+              {due.toLocaleString("en-US", { minimumFractionDigits: 2 })} ج.م
             </span>
           );
         },

@@ -130,7 +130,7 @@ export function PaymentsTable({
         header: t("amount"),
         cell: ({ row }) => (
           <span className="font-mono font-bold text-emerald-600">
-            {Number(row.original.amount).toLocaleString(undefined, {
+            {Number(row.original.amount).toLocaleString("en-US", {
               minimumFractionDigits: 2,
             })}{" "}
             ج.م

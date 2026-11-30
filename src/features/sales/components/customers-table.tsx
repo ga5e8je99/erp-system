@@ -130,7 +130,7 @@ export function CustomersTable({
           return (
             <span className="font-mono">
               {limit > 0
-                ? `${limit.toLocaleString(undefined, { minimumFractionDigits: 2 })} ج.م`
+                ? `${limit.toLocaleString("en-US", { minimumFractionDigits: 2 })} ج.م`
                 : "غير محدد"}
             </span>
           );
@@ -155,7 +155,7 @@ export function CustomersTable({
                     : "text-muted-foreground"
                 }`}
               >
-                {balance.toLocaleString(undefined, { minimumFractionDigits: 2 })} ج.م
+                {balance.toLocaleString("en-US", { minimumFractionDigits: 2 })} ج.م
               </div>
               {isOverLimit && (
                 <Badge variant="destructive" className="h-4 text-[10px] px-1 gap-1">

@@ -108,7 +108,7 @@ export function SupplierPaymentsTable({
         header: t("amount"),
         cell: ({ row }) => (
           <div className="font-mono font-bold text-end text-emerald-600">
-            {row.original.amount.toLocaleString(undefined, {
+            {row.original.amount.toLocaleString("en-US", {
               minimumFractionDigits: 2,
             })}{" "}
             ج.م

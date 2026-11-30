@@ -85,7 +85,7 @@ export function PurchaseReturnsTable({
         header: t("total"),
         cell: ({ row }) => (
           <div className="font-mono font-bold text-end text-rose-600">
-            {row.original.total.toLocaleString(undefined, {
+            {row.original.total.toLocaleString("en-US", {
               minimumFractionDigits: 2,
             })}{" "}
             ج.م

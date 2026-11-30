@@ -311,8 +311,7 @@
     "userUpdated": "User updated successfully",
     "statusUpdated": "User status updated successfully",
     "passwordResetSuccess": "Password reset successfully",
-    "totalUsers": "Total Users",
-    "status": "Status"
+    "totalUsers": "Total Users"
   },
   "roles": {
     "title": "Roles & Permissions",

@@ -42,6 +42,11 @@ export default async function DashboardLayout({
       <KeyboardShortcuts />
       <AppSidebar user={user} side={locale === "ar" ? "right" : "left"} />
       <SidebarInset className="flex flex-1 flex-col overflow-x-hidden min-h-screen bg-background">
+        <div className="border-b border-amber-300/60 bg-amber-100 px-4 py-2 text-center text-[11px] font-medium text-amber-900 md:text-xs">
+          {locale === "ar"
+            ? "نسخة عرض توضيحية (بيانات تجريبية) - لا تمثل بيانات شركة تيكال الفعلية"
+            : "Demo workspace (sample data) - not Tikal's real data"}
+        </div>
         <AppHeader user={user} />
         <div className="flex-1 p-4 md:p-6 lg:p-8">
           <div className="mx-auto max-w-7xl space-y-6">{children}</div>

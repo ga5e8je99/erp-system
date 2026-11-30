@@ -64,7 +64,7 @@ export function SalesLineItemsEditor({
         return (data.items || []).map((p: ProductComboboxItem) => ({
           value: p.value,
           label: `${p.name} (${p.sku})`,
-          description: `${p.salePrice.toLocaleString()} ر.س | مخزون: ${p.stockQuantity} ${p.unitSymbol}`,
+          description: `${p.salePrice.toLocaleString()} ج.م | مخزون: ${p.stockQuantity} ${p.unitSymbol}`,
           raw: p,
         }));
       } catch {
@@ -397,7 +397,7 @@ export function SalesLineItemsEditor({
           <div className="flex justify-between text-muted-foreground text-xs">
             <span>{t("subtotal")}:</span>
             <span className="font-mono">
-              {totals.subtotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ر.س
+              {totals.subtotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ج.م
             </span>
           </div>
 
@@ -405,7 +405,7 @@ export function SalesLineItemsEditor({
             <div className="flex justify-between text-muted-foreground text-xs">
               <span>إجمالي الخصومات:</span>
               <span className="font-mono text-destructive">
-                -{(totals.totalDiscount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ر.س
+                -{(totals.totalDiscount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ج.م
               </span>
             </div>
           )}
@@ -413,14 +413,14 @@ export function SalesLineItemsEditor({
           <div className="flex justify-between text-muted-foreground text-xs">
             <span>{t("vatAmount")}:</span>
             <span className="font-mono">
-              {totals.tax.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ر.س
+              {totals.tax.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ج.م
             </span>
           </div>
 
           <div className="border-t pt-1.5 flex justify-between font-bold text-base text-primary">
             <span>{t("grandTotal")}:</span>
             <span className="font-mono">
-              {totals.total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ر.س
+              {totals.total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ج.م
             </span>
           </div>
         </div>

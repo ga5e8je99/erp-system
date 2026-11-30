@@ -18,7 +18,7 @@ export interface CurrencyInputProps
 export function CurrencyInput({
   value,
   onChange,
-  currency = "ر.س",
+  currency = "ج.م",
   decimals = 2,
   className,
   disabled,

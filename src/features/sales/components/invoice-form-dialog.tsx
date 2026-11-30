@@ -328,9 +328,9 @@ export function InvoiceFormDialog({
             <AlertTriangle className="h-4 w-4 shrink-0" />
             <span>
               تحذير: إجمالي رصيد العميل الحالي (
-              {customerMeta?.balance.toLocaleString()} ر.س) بالإضافة لقيمة هذه الفاتورة (
-              {totals.total.toLocaleString()} ر.س) سيتجاوز الحد الائتماني المحدد (
-              {customerMeta?.creditLimit.toLocaleString()} ر.س).
+              {customerMeta?.balance.toLocaleString()} ج.م) بالإضافة لقيمة هذه الفاتورة (
+              {totals.total.toLocaleString()} ج.م) سيتجاوز الحد الائتماني المحدد (
+              {customerMeta?.creditLimit.toLocaleString()} ج.م).
             </span>
           </div>
         )}

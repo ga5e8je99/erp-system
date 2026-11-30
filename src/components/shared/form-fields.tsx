@@ -263,7 +263,7 @@ export function FormCurrencyField<
   name,
   label,
   description,
-  currency = "ر.س",
+  currency = "ج.م",
   required,
   disabled,
   className,

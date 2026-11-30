@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Masar ERP | نظام مسار لإدارة الموارد",
-    short_name: "Masar ERP",
+    name: "تيكال لأنظمة المياه والري | Tikal Demo",
+    short_name: "Tikal Demo",
     description: "نظام شامل لإدارة الموارد والمحاسبة والمخزون والمبيعات والمشتريات والرواتب",
     start_url: "/",
     display: "standalone",

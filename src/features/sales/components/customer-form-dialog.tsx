@@ -208,7 +208,7 @@ export function CustomerFormDialog({
                 name="creditLimit"
                 render={({ field }) => (
                   <FormItem className="sm:col-span-2">
-                    <FormLabel>{t("creditLimit")} (ر.س)</FormLabel>
+                    <FormLabel>{t("creditLimit")} (ج.م)</FormLabel>
                     <FormControl>
                       <Input
                         type="number"

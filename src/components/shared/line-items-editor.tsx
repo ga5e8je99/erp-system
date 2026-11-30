@@ -36,12 +36,12 @@ export interface LineItemsEditorProps {
 export function LineItemsEditor({
   items,
   onChange,
-  currency = "ر.س",
+  currency = "ج.م",
   readOnly = false,
 }: LineItemsEditorProps) {
   const t = useTranslations("lineItems");
 
-  const resolvedCurrency = (currency === "ر.س" ? "SAR" : currency) as CurrencyCode;
+  const resolvedCurrency = (currency === "ج.م" ? "SAR" : currency) as CurrencyCode;
 
   // Calculate line item totals
   const computeLineTotal = (item: LineItem) => {

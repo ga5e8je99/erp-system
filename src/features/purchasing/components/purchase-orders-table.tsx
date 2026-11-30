@@ -186,7 +186,7 @@ export function PurchaseOrdersTable({
             {row.original.total.toLocaleString(undefined, {
               minimumFractionDigits: 2,
             })}{" "}
-            ر.س
+            ج.م
           </div>
         ),
       },

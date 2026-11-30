@@ -89,7 +89,7 @@ export function SupplierDetailView({ supplier }: SupplierDetailViewProps) {
                   {balance.toLocaleString(undefined, {
                     minimumFractionDigits: 2,
                   })}{" "}
-                  ر.س
+                  ج.م
                 </div>
               </div>
             </div>
@@ -219,7 +219,7 @@ export function SupplierDetailView({ supplier }: SupplierDetailViewProps) {
                         {entry.runningBalance.toLocaleString(undefined, {
                           minimumFractionDigits: 2,
                         })}{" "}
-                        ر.س
+                        ج.م
                       </td>
                     </tr>
                   ))
@@ -247,7 +247,7 @@ export function SupplierDetailView({ supplier }: SupplierDetailViewProps) {
                       undefined,
                       { minimumFractionDigits: 2 }
                     )}{" "}
-                    ر.س
+                    ج.م
                   </td>
                 </tr>
               </tfoot>
@@ -300,7 +300,7 @@ export function SupplierDetailView({ supplier }: SupplierDetailViewProps) {
                         {po.total.toLocaleString(undefined, {
                           minimumFractionDigits: 2,
                         })}{" "}
-                        ر.س
+                        ج.م
                       </td>
                     </tr>
                   ))
@@ -405,7 +405,7 @@ export function SupplierDetailView({ supplier }: SupplierDetailViewProps) {
                         {(inv.total - inv.paidAmount).toLocaleString(undefined, {
                           minimumFractionDigits: 2,
                         })}{" "}
-                        ر.س
+                        ج.م
                       </td>
                     </tr>
                   ))
@@ -456,7 +456,7 @@ export function SupplierDetailView({ supplier }: SupplierDetailViewProps) {
                         {p.amount.toLocaleString(undefined, {
                           minimumFractionDigits: 2,
                         })}{" "}
-                        ر.س
+                        ج.م
                       </td>
                     </tr>
                   ))

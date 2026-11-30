@@ -103,13 +103,15 @@ export function LoginForm({ locale }: { locale: string }) {
     }
   };
 
-  const isDev = process.env.NODE_ENV !== "production";
+  const DEMO_EMAIL = "demo@tikal.local";
+  const DEMO_PASSWORD = "Demo@12345";
 
-  const handleFillDemo = isDev
-    ? () => {
-        setValue("email", "admin@masar.local", { shouldValidate: true });
-      }
-    : undefined;
+  // Tikal demo deployment: the demo account is meant to be used by whoever is
+  // looking at this instance, so the credentials are shown on the login screen.
+  const handleFillDemo = () => {
+    setValue("email", DEMO_EMAIL, { shouldValidate: true });
+    setValue("password", DEMO_PASSWORD, { shouldValidate: true });
+  };
 
   return (
     <div className="w-full max-w-md space-y-6">
@@ -208,7 +210,7 @@ export function LoginForm({ locale }: { locale: string }) {
       </form>
 
       {/* Demo Credentials Helper Box (Local development only) */}
-      {isDev && handleFillDemo && (
+      {(
         <div className="rounded-lg border bg-muted/40 p-4 text-xs">
           <div className="flex items-center justify-between">
             <span className="font-semibold text-foreground flex items-center gap-1.5">
@@ -227,9 +229,15 @@ export function LoginForm({ locale }: { locale: string }) {
           </div>
           <div className="mt-2 space-y-1 font-mono text-muted-foreground">
             <div>
-              {t("emailLabel")}: <span className="text-foreground">admin@masar.local</span>
+              {t("emailLabel")}: <span className="text-foreground">{DEMO_EMAIL}</span>
+            </div>
+            <div>
+              {t("passwordLabel")}: <span className="text-foreground">{DEMO_PASSWORD}</span>
             </div>
           </div>
+          <p className="mt-2 text-[11px] text-muted-foreground">
+            {t("demoDataNotice")}
+          </p>
         </div>
       )}
     </div>

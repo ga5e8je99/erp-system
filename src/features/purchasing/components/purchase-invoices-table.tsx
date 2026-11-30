@@ -165,7 +165,7 @@ export function PurchaseInvoicesTable({
             {row.original.total.toLocaleString(undefined, {
               minimumFractionDigits: 2,
             })}{" "}
-            ر.س
+            ج.م
           </div>
         ),
       },
@@ -177,7 +177,7 @@ export function PurchaseInvoicesTable({
             {row.original.paidAmount.toLocaleString(undefined, {
               minimumFractionDigits: 2,
             })}{" "}
-            ر.س
+            ج.م
           </div>
         ),
       },
@@ -311,7 +311,7 @@ export function PurchaseInvoicesTable({
         open={Boolean(postTarget)}
         onOpenChange={(open) => !open && setPostTarget(null)}
         title="تأكيد ترحيل فاتورة المشتريات"
-        description={`هل أنت متأكد من رغبتك في ترحيل الفاتورة رقم (${postTarget?.invoiceNumber}) بمبلغ إجمالي ${postTarget?.total.toLocaleString()} ر.س؟ سيتم إقفال الفاتورة وتوليد قيد اليومية تلقائياً وإضافة المبلغ لرصيد المورد.`}
+        description={`هل أنت متأكد من رغبتك في ترحيل الفاتورة رقم (${postTarget?.invoiceNumber}) بمبلغ إجمالي ${postTarget?.total.toLocaleString()} ج.م؟ سيتم إقفال الفاتورة وتوليد قيد اليومية تلقائياً وإضافة المبلغ لرصيد المورد.`}
         confirmText="نعم، ترحيل الفاتورة"
         cancelText="إلغاء"
         variant="default"

@@ -139,7 +139,7 @@ export function QuotationDetailClient({ quotation }: QuotationDetailClientProps)
           <div className="text-start sm:text-end">
             <span className="text-xs text-muted-foreground block">{t("total")}</span>
             <span className="text-2xl font-bold font-mono text-foreground">
-              {Number(quotation.total).toLocaleString(undefined, { minimumFractionDigits: 2 })} ر.س
+              {Number(quotation.total).toLocaleString(undefined, { minimumFractionDigits: 2 })} ج.م
             </span>
           </div>
         </div>
@@ -204,14 +204,14 @@ export function QuotationDetailClient({ quotation }: QuotationDetailClientProps)
                       {item.quantity} {item.product.unit?.symbol || ""}
                     </td>
                     <td className="p-3 text-end font-mono">
-                      {item.unitPrice.toLocaleString(undefined, { minimumFractionDigits: 2 })} ر.س
+                      {item.unitPrice.toLocaleString(undefined, { minimumFractionDigits: 2 })} ج.م
                     </td>
                     <td className="p-3 text-center font-mono text-xs">%{item.taxRate}</td>
                     <td className="p-3 text-end font-mono text-xs text-muted-foreground">
-                      {item.taxAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })} ر.س
+                      {item.taxAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })} ج.م
                     </td>
                     <td className="p-3 text-end font-mono font-bold">
-                      {item.total.toLocaleString(undefined, { minimumFractionDigits: 2 })} ر.س
+                      {item.total.toLocaleString(undefined, { minimumFractionDigits: 2 })} ج.م
                     </td>
                   </tr>
                 ))}
@@ -234,19 +234,19 @@ export function QuotationDetailClient({ quotation }: QuotationDetailClientProps)
               <div className="flex justify-between text-muted-foreground text-xs">
                 <span>المجموع الفرعي:</span>
                 <span className="font-mono">
-                  {Number(quotation.subtotal).toLocaleString(undefined, { minimumFractionDigits: 2 })} ر.س
+                  {Number(quotation.subtotal).toLocaleString(undefined, { minimumFractionDigits: 2 })} ج.م
                 </span>
               </div>
               <div className="flex justify-between text-muted-foreground text-xs">
                 <span>الضريبة (14%):</span>
                 <span className="font-mono">
-                  {Number(quotation.tax).toLocaleString(undefined, { minimumFractionDigits: 2 })} ر.س
+                  {Number(quotation.tax).toLocaleString(undefined, { minimumFractionDigits: 2 })} ج.م
                 </span>
               </div>
               <div className="border-t pt-2 flex justify-between font-bold text-base text-primary">
                 <span>الإجمالي:</span>
                 <span className="font-mono">
-                  {Number(quotation.total).toLocaleString(undefined, { minimumFractionDigits: 2 })} ر.س
+                  {Number(quotation.total).toLocaleString(undefined, { minimumFractionDigits: 2 })} ج.م
                 </span>
               </div>
             </div>
@@ -277,7 +277,7 @@ export function QuotationDetailClient({ quotation }: QuotationDetailClientProps)
                   <div className="flex items-center gap-3">
                     <StatusBadge status={o.status} />
                     <span className="font-mono font-bold text-xs">
-                      {Number(o.total).toLocaleString(undefined, { minimumFractionDigits: 2 })} ر.س
+                      {Number(o.total).toLocaleString(undefined, { minimumFractionDigits: 2 })} ج.م
                     </span>
                   </div>
                 </div>

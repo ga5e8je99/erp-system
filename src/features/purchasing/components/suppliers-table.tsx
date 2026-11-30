@@ -134,7 +134,7 @@ export function SuppliersTable({
               }`}
             >
               {balance.toLocaleString(undefined, { minimumFractionDigits: 2 })}{" "}
-              ر.س
+              ج.م
             </div>
           );
         },

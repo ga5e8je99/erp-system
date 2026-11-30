@@ -107,7 +107,7 @@ export function CustomerDetailView({ customer }: CustomerDetailViewProps) {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           title={t("balance")}
-          value={`${balance.toLocaleString(undefined, { minimumFractionDigits: 2 })} ر.س`}
+          value={`${balance.toLocaleString(undefined, { minimumFractionDigits: 2 })} ج.م`}
           description={
             isOverLimit ? "تجاوز الحد الائتماني المسموح" : "الرصيد المستحق في الذمة"
           }
@@ -118,7 +118,7 @@ export function CustomerDetailView({ customer }: CustomerDetailViewProps) {
           title={t("creditLimit")}
           value={
             creditLimit > 0
-              ? `${creditLimit.toLocaleString(undefined, { minimumFractionDigits: 2 })} ر.س`
+              ? `${creditLimit.toLocaleString(undefined, { minimumFractionDigits: 2 })} ج.م`
               : "غير محدد"
           }
           description="أقصى مديونية مسموحة"
@@ -126,7 +126,7 @@ export function CustomerDetailView({ customer }: CustomerDetailViewProps) {
         />
         <StatCard
           title={t("totalSales")}
-          value={`${totalSales.toLocaleString(undefined, { minimumFractionDigits: 2 })} ر.س`}
+          value={`${totalSales.toLocaleString(undefined, { minimumFractionDigits: 2 })} ج.م`}
           description={`${invoicesCount} فاتورة مبيعات`}
           icon={FileText}
         />
@@ -246,7 +246,7 @@ export function CustomerDetailView({ customer }: CustomerDetailViewProps) {
                                   : "text-muted-foreground"
                               }
                             >
-                              {entry.runningBalance.toLocaleString(undefined, { minimumFractionDigits: 2 })} ر.س
+                              {entry.runningBalance.toLocaleString(undefined, { minimumFractionDigits: 2 })} ج.م
                             </span>
                           </td>
                         </tr>
@@ -258,7 +258,7 @@ export function CustomerDetailView({ customer }: CustomerDetailViewProps) {
                           {t("statement.currentBalance")}
                         </td>
                         <td colSpan={3} className="p-3 text-end font-mono text-base text-primary">
-                          {balance.toLocaleString(undefined, { minimumFractionDigits: 2 })} ر.س
+                          {balance.toLocaleString(undefined, { minimumFractionDigits: 2 })} ج.م
                         </td>
                       </tr>
                     </tfoot>
@@ -311,13 +311,13 @@ export function CustomerDetailView({ customer }: CustomerDetailViewProps) {
                             {new Date(inv.dueDate).toLocaleDateString("ar-EG")}
                           </td>
                           <td className="p-3 text-end font-mono font-bold">
-                            {Number(inv.total).toLocaleString(undefined, { minimumFractionDigits: 2 })} ر.س
+                            {Number(inv.total).toLocaleString(undefined, { minimumFractionDigits: 2 })} ج.م
                           </td>
                           <td className="p-3 text-end font-mono text-emerald-600">
-                            {Number(inv.paidAmount).toLocaleString(undefined, { minimumFractionDigits: 2 })} ر.س
+                            {Number(inv.paidAmount).toLocaleString(undefined, { minimumFractionDigits: 2 })} ج.م
                           </td>
                           <td className="p-3 text-end font-mono text-amber-600">
-                            {(Number(inv.total) - Number(inv.paidAmount)).toLocaleString(undefined, { minimumFractionDigits: 2 })} ر.س
+                            {(Number(inv.total) - Number(inv.paidAmount)).toLocaleString(undefined, { minimumFractionDigits: 2 })} ج.م
                           </td>
                           <td className="p-3 text-center">
                             <StatusBadge status={inv.status} />
@@ -387,7 +387,7 @@ export function CustomerDetailView({ customer }: CustomerDetailViewProps) {
                             {pmt.reference || "—"}
                           </td>
                           <td className="p-3 text-end font-mono font-bold text-emerald-600">
-                            {Number(pmt.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })} ر.س
+                            {Number(pmt.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })} ج.م
                           </td>
                         </tr>
                       ))}

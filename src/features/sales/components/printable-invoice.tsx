@@ -65,7 +65,7 @@ export function PrintableInvoice({
   const companyTaxNumber = companySettings?.taxNumber || "300098765400003";
   const companyAddress = companySettings?.address || "المملكة العربية السعودية - الرياض";
   const companyPhone = companySettings?.phone || "+966 11 234 5678";
-  const currency = companySettings?.currency || "ر.س";
+  const currency = companySettings?.currency || "ج.م";
 
   const [qrCodeUrl, setQrCodeUrl] = React.useState<string | null>(null);
 

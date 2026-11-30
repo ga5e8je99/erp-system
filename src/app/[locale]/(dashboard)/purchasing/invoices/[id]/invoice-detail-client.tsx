@@ -195,7 +195,7 @@ export function InvoiceDetailClient({ invoice }: InvoiceDetailClientProps) {
                 {invoice.total.toLocaleString(undefined, {
                   minimumFractionDigits: 2,
                 })}{" "}
-                ر.س
+                ج.م
               </span>
             </div>
             <div className="flex justify-between text-emerald-600">
@@ -204,7 +204,7 @@ export function InvoiceDetailClient({ invoice }: InvoiceDetailClientProps) {
                 {invoice.paidAmount.toLocaleString(undefined, {
                   minimumFractionDigits: 2,
                 })}{" "}
-                ر.س
+                ج.م
               </span>
             </div>
             <div className="flex justify-between pt-1 border-t font-bold text-rose-600">
@@ -213,7 +213,7 @@ export function InvoiceDetailClient({ invoice }: InvoiceDetailClientProps) {
                 {remaining.toLocaleString(undefined, {
                   minimumFractionDigits: 2,
                 })}{" "}
-                ر.س
+                ج.م
               </span>
             </div>
           </CardContent>
@@ -277,7 +277,7 @@ export function InvoiceDetailClient({ invoice }: InvoiceDetailClientProps) {
                       {item.total.toLocaleString(undefined, {
                         minimumFractionDigits: 2,
                       })}{" "}
-                      ر.س
+                      ج.م
                     </td>
                   </tr>
                 ))}
@@ -321,7 +321,7 @@ export function InvoiceDetailClient({ invoice }: InvoiceDetailClientProps) {
                         {p.amount.toLocaleString(undefined, {
                           minimumFractionDigits: 2,
                         })}{" "}
-                        ر.س
+                        ج.م
                       </td>
                     </tr>
                   ))}
@@ -344,7 +344,7 @@ export function InvoiceDetailClient({ invoice }: InvoiceDetailClientProps) {
         open={postOpen}
         onOpenChange={setPostOpen}
         title="تأكيد ترحيل فاتورة المشتريات"
-        description={`هل أنت متأكد من ترحيل الفاتورة رقم (${invoice.invoiceNumber}) بمبلغ ${invoice.total.toLocaleString()} ر.س؟`}
+        description={`هل أنت متأكد من ترحيل الفاتورة رقم (${invoice.invoiceNumber}) بمبلغ ${invoice.total.toLocaleString()} ج.م؟`}
         confirmText="نعم، ترحيل الفاتورة"
         cancelText="إلغاء"
         variant="default"

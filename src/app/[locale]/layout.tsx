@@ -25,12 +25,12 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Masar ERP - مسار",
-  description: "Enterprise Resource Planning for Trading & Distribution",
+  title: "تيكال لأنظمة المياه والري | Tikal Water & Irrigation",
+  description: "Demo workspace - water treatment, irrigation and wastewater projects",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Masar ERP",
+    title: "Tikal Demo",
   },
 };
 

@@ -168,7 +168,7 @@ export function PrintablePO({ order }: PrintablePoProps) {
                     {item.total.toLocaleString(undefined, {
                       minimumFractionDigits: 2,
                     })}{" "}
-                    ر.س
+                    ج.م
                   </td>
                 </tr>
               ))}
@@ -185,7 +185,7 @@ export function PrintablePO({ order }: PrintablePoProps) {
                 {order.subtotal.toLocaleString(undefined, {
                   minimumFractionDigits: 2,
                 })}{" "}
-                ر.س
+                ج.م
               </span>
             </div>
             {order.discount > 0 && (
@@ -196,7 +196,7 @@ export function PrintablePO({ order }: PrintablePoProps) {
                   {order.discount.toLocaleString(undefined, {
                     minimumFractionDigits: 2,
                   })}{" "}
-                  ر.س
+                  ج.م
                 </span>
               </div>
             )}
@@ -206,7 +206,7 @@ export function PrintablePO({ order }: PrintablePoProps) {
                 {order.tax.toLocaleString(undefined, {
                   minimumFractionDigits: 2,
                 })}{" "}
-                ر.س
+                ج.م
               </span>
             </div>
             <div className="flex justify-between font-bold text-sm text-foreground pt-2 border-t">
@@ -215,7 +215,7 @@ export function PrintablePO({ order }: PrintablePoProps) {
                 {order.total.toLocaleString(undefined, {
                   minimumFractionDigits: 2,
                 })}{" "}
-                ر.س
+                ج.م
               </span>
             </div>
           </div>

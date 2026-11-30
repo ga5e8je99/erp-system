@@ -59,7 +59,7 @@ export function PurchasingLineItemsEditor({
         return (data.items || []).map((p: ProductComboboxItem) => ({
           value: p.value,
           label: `${p.name} (${p.sku})`,
-          description: `سعر التكلفة: ${p.costPrice.toLocaleString()} ر.س | الحالي بالمستودع: ${p.stockQuantity} ${p.unitSymbol}`,
+          description: `سعر التكلفة: ${p.costPrice.toLocaleString()} ج.م | الحالي بالمستودع: ${p.stockQuantity} ${p.unitSymbol}`,
           raw: p,
         }));
       } catch {
@@ -320,7 +320,7 @@ export function PurchasingLineItemsEditor({
                         minimumFractionDigits: 2,
                         maximumFractionDigits: 2,
                       })}{" "}
-                      ر.س
+                      ج.م
                     </td>
                     {!readOnly && (
                       <td className="p-2 text-center">
@@ -367,7 +367,7 @@ export function PurchasingLineItemsEditor({
               {totals.subtotal.toLocaleString(undefined, {
                 minimumFractionDigits: 2,
               })}{" "}
-              ر.س
+              ج.م
             </span>
           </div>
 
@@ -379,7 +379,7 @@ export function PurchasingLineItemsEditor({
                 {totals.totalDiscount.toLocaleString(undefined, {
                   minimumFractionDigits: 2,
                 })}{" "}
-                ر.س
+                ج.م
               </span>
             ) : (
               <div className="flex items-center gap-1 w-32">
@@ -403,7 +403,7 @@ export function PurchasingLineItemsEditor({
               {totals.taxAmount.toLocaleString(undefined, {
                 minimumFractionDigits: 2,
               })}{" "}
-              ر.س
+              ج.م
             </span>
           </div>
 
@@ -413,7 +413,7 @@ export function PurchasingLineItemsEditor({
               {totals.total.toLocaleString(undefined, {
                 minimumFractionDigits: 2,
               })}{" "}
-              ر.س
+              ج.م
             </span>
           </div>
         </div>

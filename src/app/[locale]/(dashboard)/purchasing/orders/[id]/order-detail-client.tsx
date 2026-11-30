@@ -228,7 +228,7 @@ export function OrderDetailClient({ order }: OrderDetailClientProps) {
                 {order.subtotal.toLocaleString(undefined, {
                   minimumFractionDigits: 2,
                 })}{" "}
-                ر.س
+                ج.م
               </span>
             </div>
             {order.discount > 0 && (
@@ -239,7 +239,7 @@ export function OrderDetailClient({ order }: OrderDetailClientProps) {
                   {order.discount.toLocaleString(undefined, {
                     minimumFractionDigits: 2,
                   })}{" "}
-                  ر.س
+                  ج.م
                 </span>
               </div>
             )}
@@ -249,7 +249,7 @@ export function OrderDetailClient({ order }: OrderDetailClientProps) {
                 {order.tax.toLocaleString(undefined, {
                   minimumFractionDigits: 2,
                 })}{" "}
-                ر.س
+                ج.م
               </span>
             </div>
             <div className="flex justify-between pt-1 border-t font-bold text-foreground">
@@ -258,7 +258,7 @@ export function OrderDetailClient({ order }: OrderDetailClientProps) {
                 {order.total.toLocaleString(undefined, {
                   minimumFractionDigits: 2,
                 })}{" "}
-                ر.س
+                ج.م
               </span>
             </div>
           </CardContent>
@@ -322,7 +322,7 @@ export function OrderDetailClient({ order }: OrderDetailClientProps) {
                       {item.total.toLocaleString(undefined, {
                         minimumFractionDigits: 2,
                       })}{" "}
-                      ر.س
+                      ج.م
                     </td>
                   </tr>
                 ))}

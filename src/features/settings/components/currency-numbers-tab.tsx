@@ -30,7 +30,7 @@ export function CurrencyNumbersTab({ form }: CurrencyNumbersTabProps) {
 
   const currencies = [
     { code: "EGP", symbol: "ج.م", nameAr: "جنيه مصري", nameEn: "Egyptian Pound" },
-    { code: "SAR", symbol: "ر.س", nameAr: "ريال سعودي", nameEn: "Saudi Riyal" },
+    { code: "SAR", symbol: "ج.م", nameAr: "ريال سعودي", nameEn: "Saudi Riyal" },
     { code: "AED", symbol: "د.إ", nameAr: "درهم إماراتي", nameEn: "UAE Dirham" },
     { code: "USD", symbol: "$", nameAr: "دولار أمريكي", nameEn: "US Dollar" },
     { code: "EUR", symbol: "€", nameAr: "يورو أوروبي", nameEn: "Euro" },

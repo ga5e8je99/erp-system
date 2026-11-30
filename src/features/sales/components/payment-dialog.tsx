@@ -150,7 +150,7 @@ export function PaymentDialog({
           <DialogTitle>{t("addPayment")}</DialogTitle>
           <DialogDescription>
             {invoice
-              ? `تسجيل دفعة مسددة للفاتورة ${invoice.invoiceNumber} (المتبقي: ${invoice.dueAmount.toLocaleString()} ر.س)`
+              ? `تسجيل دفعة مسددة للفاتورة ${invoice.invoiceNumber} (المتبقي: ${invoice.dueAmount.toLocaleString()} ج.م)`
               : "تسجيل مقبوضات نقدية أو بنكية من العميل وتحديث رصيد الحساب."}
           </DialogDescription>
         </DialogHeader>
@@ -174,7 +174,7 @@ export function PaymentDialog({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label htmlFor="pay-amount">{t("amount")} (ر.س) *</Label>
+              <Label htmlFor="pay-amount">{t("amount")} (ج.م) *</Label>
               <Input
                 id="pay-amount"
                 type="number"

@@ -166,7 +166,7 @@ export function QuotationsTable({
             {Number(row.original.total).toLocaleString(undefined, {
               minimumFractionDigits: 2,
             })}{" "}
-            ر.س
+            ج.م
           </span>
         ),
       },

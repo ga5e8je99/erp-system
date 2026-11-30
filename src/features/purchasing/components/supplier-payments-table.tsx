@@ -111,7 +111,7 @@ export function SupplierPaymentsTable({
             {row.original.amount.toLocaleString(undefined, {
               minimumFractionDigits: 2,
             })}{" "}
-            ر.س
+            ج.م
           </div>
         ),
       },

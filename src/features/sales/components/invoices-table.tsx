@@ -200,7 +200,7 @@ export function InvoicesTable({
             {Number(row.original.total).toLocaleString(undefined, {
               minimumFractionDigits: 2,
             })}{" "}
-            ر.س
+            ج.م
           </span>
         ),
       },
@@ -212,7 +212,7 @@ export function InvoicesTable({
           return (
             <span className="font-mono text-xs text-emerald-700 dark:text-emerald-400 font-semibold">
               {paid > 0
-                ? `${paid.toLocaleString(undefined, { minimumFractionDigits: 2 })} ر.س`
+                ? `${paid.toLocaleString(undefined, { minimumFractionDigits: 2 })} ج.م`
                 : "—"}
             </span>
           );
@@ -232,7 +232,7 @@ export function InvoicesTable({
                 due > 0 ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground"
               }`}
             >
-              {due.toLocaleString(undefined, { minimumFractionDigits: 2 })} ر.س
+              {due.toLocaleString(undefined, { minimumFractionDigits: 2 })} ج.م
             </span>
           );
         },
@@ -376,7 +376,7 @@ export function InvoicesTable({
             <DialogTitle>{t("issueInvoice")}</DialogTitle>
             <DialogDescription>
               اعتماد الفاتورة {issueTarget?.invoiceNumber} للعميل {issueTarget?.customer.name} (
-              {Number(issueTarget?.total || 0).toLocaleString()} ر.س).
+              {Number(issueTarget?.total || 0).toLocaleString()} ج.م).
               سيتم خصم الكميات من المستودع وترحيل قيد اليومية تلقائياً.
             </DialogDescription>
           </DialogHeader>

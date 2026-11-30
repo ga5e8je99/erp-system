@@ -329,7 +329,7 @@ export function PurchaseReturnDialog({
                             minimumFractionDigits: 2,
                             maximumFractionDigits: 2,
                           })}{" "}
-                          ر.س
+                          ج.م
                         </td>
                         <td className="p-2 text-center">
                           <Button

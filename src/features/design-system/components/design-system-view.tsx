@@ -339,7 +339,7 @@ export function DesignSystemView() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard
             title="إجمالي المبيعات"
-            value="142,850 ر.س"
+            value="142,850 ج.م"
             change={14.8}
             changePeriod="مقارنة بالشهر السابق"
             icon={DollarSign}
@@ -434,7 +434,7 @@ export function DesignSystemView() {
             size="sm"
             variant="outline"
             className="border-amber-200 text-amber-700 hover:bg-amber-50 dark:border-amber-800 dark:text-amber-300"
-            onClick={() => toast.warning("تنبيه: اقتراب الحد الائتماني", { description: "تبقى 500 ر.س على تجاوز الحد." })}
+            onClick={() => toast.warning("تنبيه: اقتراب الحد الائتماني", { description: "تبقى 500 ج.م على تجاوز الحد." })}
           >
             <AlertTriangle className="me-1.5 h-3.5 w-3.5" />
             Toast Warning
@@ -484,7 +484,7 @@ export function DesignSystemView() {
               <form
                 onSubmit={form.handleSubmit((vals) => {
                   toast.success("تم تسليم النموذج!", {
-                    description: `العميل: ${vals.customerName} • الحد: ${vals.creditLimit / 100} ر.س`,
+                    description: `العميل: ${vals.customerName} • الحد: ${vals.creditLimit / 100} ج.م`,
                   });
                 })}
                 className="space-y-4"
@@ -501,7 +501,7 @@ export function DesignSystemView() {
                     control={form.control}
                     name="creditLimit"
                     label="الحد الائتماني"
-                    currency="ر.س"
+                    currency="ج.م"
                     required
                   />
 
@@ -664,7 +664,7 @@ export function DesignSystemView() {
         <LineItemsEditor
           items={lineItems}
           onChange={handleLineItemsChange}
-          currency="ر.س"
+          currency="ج.م"
         />
       </section>
 

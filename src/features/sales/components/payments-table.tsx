@@ -133,7 +133,7 @@ export function PaymentsTable({
             {Number(row.original.amount).toLocaleString(undefined, {
               minimumFractionDigits: 2,
             })}{" "}
-            ر.س
+            ج.م
           </span>
         ),
       },

@@ -242,7 +242,7 @@ export function OrdersTable({
             {Number(row.original.total).toLocaleString(undefined, {
               minimumFractionDigits: 2,
             })}{" "}
-            ر.س
+            ج.م
           </span>
         ),
       },

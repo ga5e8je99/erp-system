@@ -1,8 +1,8 @@
 {
   "common": {
-    "appName": "Masar ERP",
-    "welcome": "Welcome to Masar ERP",
-    "description": "Comprehensive enterprise resource planning for trading and distribution.",
+    "appName": "Tikal Water & Irrigation",
+    "welcome": "Welcome to the Tikal demo workspace",
+    "description": "Quotations, projects, inventory, purchasing and project invoicing for water treatment and irrigation.",
     "dashboard": "Dashboard",
     "inventory": "Inventory",
     "sales": "Sales",
@@ -121,7 +121,7 @@
     "dateRangePlaceholder": "Select date range",
     "from": "From",
     "to": "To",
-    "currency": "SAR",
+    "currency": "EGP",
     "searchAsync": "Type to search...",
     "searching": "Searching...",
     "noResults": "No results found."
@@ -192,7 +192,10 @@
     "PARTIALLY_RECEIVED": "Partially Received",
     "RECEIVED": "Received",
     "POSTED": "Posted",
-    "REVERSED": "Reversed"
+    "REVERSED": "Reversed",
+    "ACCEPTED": "Accepted",
+    "COMPLETED": "Completed",
+    "EXPIRED": "Expired"
   },
   "designSystem": {
     "title": "Design System & App Shell",
@@ -222,8 +225,8 @@
     "invalidCredentials": "Invalid credentials. Please verify and try again.",
     "rateLimited": "Too many failed attempts. Please wait 15 minutes before trying again.",
     "demoCredentialsHint": "Development Admin Account:",
-    "heroTitle": "Unified & Intelligent Trading ERP",
-    "heroDescription": "Seamlessly manage inventory, quotations, invoicing, general ledger, and human resources.",
+    "heroTitle": "Water & irrigation projects, from quotation to invoice",
+    "heroDescription": "Demo workspace: quotations and tenders, sales orders, inventory and spare parts, purchasing, and project invoices in one system.",
     "forgotPasswordTitle": "Reset Password",
     "forgotPasswordDescription": "Enter your email and the administrator will be notified to assist you.",
     "backToLogin": "Back to Sign In",
@@ -233,14 +236,15 @@
     "hidePassword": "Hide password",
     "rateLimitedWithTime": "Too many failed attempts. Please wait {seconds} seconds before trying again.",
     "serverError": "An unexpected server error occurred. Please try again later.",
-    "heroBadge": "Advanced Enterprise Resource Planning",
-    "heroSubBadge": "Enterprise Trading & Distribution",
+    "heroBadge": "Demo workspace - sample data",
+    "heroSubBadge": "Tikal Water & Irrigation - demo",
     "autoFill": "Auto-fill",
     "featureMultiWarehouse": "Multi-warehouse management with real-time stock tracking and safety stock thresholds",
     "featureSalesCycle": "Complete sales cycle: quotations, sales orders, and electronic invoicing",
     "featureAccounting": "Chart of accounts, double-entry journal entries, and GAAP-compliant cost centers",
     "featureAuditSecurity": "Comprehensive audit logging with granular role-based access controls",
-    "version": "Version"
+    "version": "Version",
+    "demoDataNotice": "Demo workspace: all data and prices in this system are sample data and do not represent Tikal's real data."
   },
   "forbidden": {
     "title": "Access Denied (403)",

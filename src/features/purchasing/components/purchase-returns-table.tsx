@@ -88,7 +88,7 @@ export function PurchaseReturnsTable({
             {row.original.total.toLocaleString(undefined, {
               minimumFractionDigits: 2,
             })}{" "}
-            ر.س
+            ج.م
           </div>
         ),
       },

@@ -184,7 +184,7 @@ export function SupplierPaymentDialog({
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label>
-                {t("amount")} (ر.س) <span className="text-destructive">*</span>
+                {t("amount")} (ج.م) <span className="text-destructive">*</span>
               </Label>
               <Input
                 type="number"

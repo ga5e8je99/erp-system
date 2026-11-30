@@ -103,7 +103,7 @@ export function VoidInvoiceDialog({
           </DialogTitle>
           <DialogDescription>
             إلغاء الفاتورة المعتمدة {invoice?.invoiceNumber} للعميل {invoice?.customer.name} (
-            {Number(invoice?.total || 0).toLocaleString()} ر.س).
+            {Number(invoice?.total || 0).toLocaleString()} ج.م).
           </DialogDescription>
         </DialogHeader>
 

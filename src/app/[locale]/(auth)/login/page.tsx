@@ -60,8 +60,8 @@ export default async function LoginPage({ params }: LoginPageProps) {
 
         {/* Brand Header */}
         <div className="relative z-10 flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-lg shadow-primary/25">
-            <Building2 className="h-6 w-6" />
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white p-1.5 shadow-lg shadow-primary/25">
+            <img src="/tikal-logo.png" alt="Tikal" className="h-8 w-8 object-contain" />
           </div>
           <div>
             <h2 className="text-xl font-bold tracking-tight text-white">
@@ -121,8 +121,8 @@ export default async function LoginPage({ params }: LoginPageProps) {
         {/* Top bar with mobile logo & language switcher */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 lg:hidden">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <Building2 className="h-5 w-5" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white p-1 ring-1 ring-black/5">
+              <img src="/tikal-logo.png" alt="Tikal" className="h-7 w-7 object-contain" />
             </div>
             <span className="font-bold text-base">{tCommon("appName")}</span>
           </div>

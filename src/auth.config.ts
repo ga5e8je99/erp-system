@@ -8,6 +8,16 @@ export const authConfig: NextAuthConfig = {
   pages: {
     signIn: "/ar/login",
   },
+  // Trust the deployment host (Vercel sets x-forwarded-host); without this the
+  // middleware cannot resolve the public URL and falls back to localhost.
+  trustHost: true,
+  // Pin the cookie name/flags instead of deriving them from the request URL.
+  // Auth.js derives the JWE encryption key from the cookie NAME as salt, so the
+  // Edge middleware and the Node auth route MUST agree on it. When the two
+  // runtimes disagreed (middleware fell back to http://localhost, the route
+  // handler saw https), every session failed to decrypt in middleware and
+  // logged-in users were bounced back to /login.
+  useSecureCookies: process.env.NODE_ENV === "production",
   session: { strategy: "jwt" },
   providers: [], // Credential provider attached in src/lib/auth.ts
   callbacks: {

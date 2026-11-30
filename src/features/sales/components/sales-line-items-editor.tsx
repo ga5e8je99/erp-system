@@ -275,7 +275,7 @@ export function SalesLineItemsEditor({
                     <td className="p-2.5">
                       {readOnly ? (
                         <div className="text-center font-mono font-medium">
-                          {item.unitPrice.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                          {item.unitPrice.toLocaleString("en-US", { minimumFractionDigits: 2 })}
                         </div>
                       ) : (
                         <Input
@@ -295,7 +295,7 @@ export function SalesLineItemsEditor({
                     <td className="p-2.5">
                       {readOnly ? (
                         <div className="text-center font-mono">
-                          {item.discount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                          {item.discount.toLocaleString("en-US", { minimumFractionDigits: 2 })}
                         </div>
                       ) : (
                         <Input
@@ -332,7 +332,7 @@ export function SalesLineItemsEditor({
 
                     {/* Tax Amount (Calculated) */}
                     <td className="p-2.5 text-center font-mono text-xs text-muted-foreground">
-                      {(lineCalc?.taxAmount || 0).toLocaleString(undefined, {
+                      {(lineCalc?.taxAmount || 0).toLocaleString("en-US", {
                         minimumFractionDigits: 2,
                         maximumFractionDigits: 2,
                       })}
@@ -340,7 +340,7 @@ export function SalesLineItemsEditor({
 
                     {/* Line Total */}
                     <td className="p-2.5 text-end font-mono font-semibold">
-                      {(lineCalc?.total || 0).toLocaleString(undefined, {
+                      {(lineCalc?.total || 0).toLocaleString("en-US", {
                         minimumFractionDigits: 2,
                         maximumFractionDigits: 2,
                       })}
@@ -397,7 +397,7 @@ export function SalesLineItemsEditor({
           <div className="flex justify-between text-muted-foreground text-xs">
             <span>{t("subtotal")}:</span>
             <span className="font-mono">
-              {totals.subtotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ر.س
+              {totals.subtotal.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ر.س
             </span>
           </div>
 
@@ -405,7 +405,7 @@ export function SalesLineItemsEditor({
             <div className="flex justify-between text-muted-foreground text-xs">
               <span>إجمالي الخصومات:</span>
               <span className="font-mono text-destructive">
-                -{(totals.totalDiscount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ر.س
+                -{(totals.totalDiscount).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ر.س
               </span>
             </div>
           )}
@@ -413,14 +413,14 @@ export function SalesLineItemsEditor({
           <div className="flex justify-between text-muted-foreground text-xs">
             <span>{t("vatAmount")}:</span>
             <span className="font-mono">
-              {totals.tax.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ر.س
+              {totals.tax.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ر.س
             </span>
           </div>
 
           <div className="border-t pt-1.5 flex justify-between font-bold text-base text-primary">
             <span>{t("grandTotal")}:</span>
             <span className="font-mono">
-              {totals.total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ر.س
+              {totals.total.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ر.س
             </span>
           </div>
         </div>

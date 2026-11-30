@@ -325,7 +325,7 @@ export function PurchaseReturnDialog({
                           />
                         </td>
                         <td className="p-2 text-end font-mono font-medium">
-                          {lineTotal.toLocaleString(undefined, {
+                          {lineTotal.toLocaleString("en-US", {
                             minimumFractionDigits: 2,
                             maximumFractionDigits: 2,
                           })}{" "}

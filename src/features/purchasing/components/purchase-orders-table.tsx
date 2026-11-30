@@ -183,7 +183,7 @@ export function PurchaseOrdersTable({
         header: t("grandTotal"),
         cell: ({ row }) => (
           <div className="font-mono font-bold text-end">
-            {row.original.total.toLocaleString(undefined, {
+            {row.original.total.toLocaleString("en-US", {
               minimumFractionDigits: 2,
             })}{" "}
             ر.س

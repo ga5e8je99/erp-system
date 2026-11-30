@@ -107,7 +107,7 @@ export function CustomerDetailView({ customer }: CustomerDetailViewProps) {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           title={t("balance")}
-          value={`${balance.toLocaleString(undefined, { minimumFractionDigits: 2 })} ر.س`}
+          value={`${balance.toLocaleString("en-US", { minimumFractionDigits: 2 })} ر.س`}
           description={
             isOverLimit ? "تجاوز الحد الائتماني المسموح" : "الرصيد المستحق في الذمة"
           }
@@ -118,7 +118,7 @@ export function CustomerDetailView({ customer }: CustomerDetailViewProps) {
           title={t("creditLimit")}
           value={
             creditLimit > 0
-              ? `${creditLimit.toLocaleString(undefined, { minimumFractionDigits: 2 })} ر.س`
+              ? `${creditLimit.toLocaleString("en-US", { minimumFractionDigits: 2 })} ر.س`
               : "غير محدد"
           }
           description="أقصى مديونية مسموحة"
@@ -126,7 +126,7 @@ export function CustomerDetailView({ customer }: CustomerDetailViewProps) {
         />
         <StatCard
           title={t("totalSales")}
-          value={`${totalSales.toLocaleString(undefined, { minimumFractionDigits: 2 })} ر.س`}
+          value={`${totalSales.toLocaleString("en-US", { minimumFractionDigits: 2 })} ر.س`}
           description={`${invoicesCount} فاتورة مبيعات`}
           icon={FileText}
         />
@@ -220,7 +220,7 @@ export function CustomerDetailView({ customer }: CustomerDetailViewProps) {
                             {entry.debit > 0 ? (
                               <span className="text-amber-600 font-semibold flex items-center justify-end gap-1">
                                 <ArrowUpRight className="h-3 w-3" />
-                                {entry.debit.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                {entry.debit.toLocaleString("en-US", { minimumFractionDigits: 2 })}
                               </span>
                             ) : (
                               "—"
@@ -230,7 +230,7 @@ export function CustomerDetailView({ customer }: CustomerDetailViewProps) {
                             {entry.credit > 0 ? (
                               <span className="text-emerald-600 font-semibold flex items-center justify-end gap-1">
                                 <ArrowDownLeft className="h-3 w-3" />
-                                {entry.credit.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                {entry.credit.toLocaleString("en-US", { minimumFractionDigits: 2 })}
                               </span>
                             ) : (
                               "—"
@@ -246,7 +246,7 @@ export function CustomerDetailView({ customer }: CustomerDetailViewProps) {
                                   : "text-muted-foreground"
                               }
                             >
-                              {entry.runningBalance.toLocaleString(undefined, { minimumFractionDigits: 2 })} ر.س
+                              {entry.runningBalance.toLocaleString("en-US", { minimumFractionDigits: 2 })} ر.س
                             </span>
                           </td>
                         </tr>
@@ -258,7 +258,7 @@ export function CustomerDetailView({ customer }: CustomerDetailViewProps) {
                           {t("statement.currentBalance")}
                         </td>
                         <td colSpan={3} className="p-3 text-end font-mono text-base text-primary">
-                          {balance.toLocaleString(undefined, { minimumFractionDigits: 2 })} ر.س
+                          {balance.toLocaleString("en-US", { minimumFractionDigits: 2 })} ر.س
                         </td>
                       </tr>
                     </tfoot>
@@ -311,13 +311,13 @@ export function CustomerDetailView({ customer }: CustomerDetailViewProps) {
                             {new Date(inv.dueDate).toLocaleDateString("ar-EG")}
                           </td>
                           <td className="p-3 text-end font-mono font-bold">
-                            {Number(inv.total).toLocaleString(undefined, { minimumFractionDigits: 2 })} ر.س
+                            {Number(inv.total).toLocaleString("en-US", { minimumFractionDigits: 2 })} ر.س
                           </td>
                           <td className="p-3 text-end font-mono text-emerald-600">
-                            {Number(inv.paidAmount).toLocaleString(undefined, { minimumFractionDigits: 2 })} ر.س
+                            {Number(inv.paidAmount).toLocaleString("en-US", { minimumFractionDigits: 2 })} ر.س
                           </td>
                           <td className="p-3 text-end font-mono text-amber-600">
-                            {(Number(inv.total) - Number(inv.paidAmount)).toLocaleString(undefined, { minimumFractionDigits: 2 })} ر.س
+                            {(Number(inv.total) - Number(inv.paidAmount)).toLocaleString("en-US", { minimumFractionDigits: 2 })} ر.س
                           </td>
                           <td className="p-3 text-center">
                             <StatusBadge status={inv.status} />
@@ -387,7 +387,7 @@ export function CustomerDetailView({ customer }: CustomerDetailViewProps) {
                             {pmt.reference || "—"}
                           </td>
                           <td className="p-3 text-end font-mono font-bold text-emerald-600">
-                            {Number(pmt.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })} ر.س
+                            {Number(pmt.amount).toLocaleString("en-US", { minimumFractionDigits: 2 })} ر.س
                           </td>
                         </tr>
                       ))}

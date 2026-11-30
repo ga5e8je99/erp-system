@@ -235,22 +235,22 @@ export function PrintableInvoice({
                     {Number(item.quantity)} {item.product.unit?.symbol || ""}
                   </td>
                   <td className="p-2.5 text-end font-mono">
-                    {Number(item.unitPrice).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                    {Number(item.unitPrice).toLocaleString("en-US", { minimumFractionDigits: 2 })}
                   </td>
                   <td className="p-2.5 text-end font-mono text-slate-500">
                     {Number(item.discount || 0) > 0
-                      ? Number(item.discount).toLocaleString(undefined, { minimumFractionDigits: 2 })
+                      ? Number(item.discount).toLocaleString("en-US", { minimumFractionDigits: 2 })
                       : "—"}
                   </td>
                   <td className="p-2.5 text-center font-mono">%{Number(item.taxRate)}</td>
                   <td className="p-2.5 text-end font-mono">
-                    {Number(item.taxAmount).toLocaleString(undefined, {
+                    {Number(item.taxAmount).toLocaleString("en-US", {
                       minimumFractionDigits: 2,
                       maximumFractionDigits: 2,
                     })}
                   </td>
                   <td className="p-2.5 text-end font-mono font-bold text-slate-900">
-                    {Number(item.total).toLocaleString(undefined, {
+                    {Number(item.total).toLocaleString("en-US", {
                       minimumFractionDigits: 2,
                       maximumFractionDigits: 2,
                     })}
@@ -301,7 +301,7 @@ export function PrintableInvoice({
             <div className="flex justify-between text-slate-600">
               <span>المجموع قبل الخصم / Subtotal:</span>
               <span className="font-mono font-medium">
-                {Number(invoice.subtotal).toLocaleString(undefined, { minimumFractionDigits: 2 })}{" "}
+                {Number(invoice.subtotal).toLocaleString("en-US", { minimumFractionDigits: 2 })}{" "}
                 {currency}
               </span>
             </div>
@@ -310,7 +310,7 @@ export function PrintableInvoice({
               <div className="flex justify-between text-rose-600">
                 <span>إجمالي الخصم / Discount:</span>
                 <span className="font-mono font-medium">
-                  -{Number(invoice.discount).toLocaleString(undefined, { minimumFractionDigits: 2 })}{" "}
+                  -{Number(invoice.discount).toLocaleString("en-US", { minimumFractionDigits: 2 })}{" "}
                   {currency}
                 </span>
               </div>
@@ -319,7 +319,7 @@ export function PrintableInvoice({
             <div className="flex justify-between text-slate-600">
               <span>ضريبة القيمة المضافة / VAT (14%):</span>
               <span className="font-mono font-medium">
-                {Number(invoice.tax).toLocaleString(undefined, { minimumFractionDigits: 2 })}{" "}
+                {Number(invoice.tax).toLocaleString("en-US", { minimumFractionDigits: 2 })}{" "}
                 {currency}
               </span>
             </div>
@@ -327,7 +327,7 @@ export function PrintableInvoice({
             <div className="border-t border-slate-300 pt-2 flex justify-between font-bold text-sm text-slate-900">
               <span>الإجمالي الكلي / Grand Total:</span>
               <span className="font-mono text-base text-teal-800">
-                {Number(invoice.total).toLocaleString(undefined, { minimumFractionDigits: 2 })}{" "}
+                {Number(invoice.total).toLocaleString("en-US", { minimumFractionDigits: 2 })}{" "}
                 {currency}
               </span>
             </div>
@@ -336,7 +336,7 @@ export function PrintableInvoice({
               <div className="flex justify-between text-emerald-700 pt-1 border-t border-dashed border-slate-300">
                 <span>المبلغ المسدد / Paid:</span>
                 <span className="font-mono font-medium">
-                  {Number(invoice.paidAmount).toLocaleString(undefined, { minimumFractionDigits: 2 })}{" "}
+                  {Number(invoice.paidAmount).toLocaleString("en-US", { minimumFractionDigits: 2 })}{" "}
                   {currency}
                 </span>
               </div>
@@ -345,7 +345,7 @@ export function PrintableInvoice({
             <div className="flex justify-between font-bold text-slate-800 pt-1">
               <span>المتبقي للدفع / Amount Due:</span>
               <span className="font-mono text-rose-700">
-                {Number(invoice.dueAmount).toLocaleString(undefined, { minimumFractionDigits: 2 })}{" "}
+                {Number(invoice.dueAmount).toLocaleString("en-US", { minimumFractionDigits: 2 })}{" "}
                 {currency}
               </span>
             </div>

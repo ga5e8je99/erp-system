@@ -316,7 +316,7 @@ export function PurchasingLineItemsEditor({
                       )}
                     </td>
                     <td className="p-2 text-end font-mono font-medium">
-                      {lineTotal.toLocaleString(undefined, {
+                      {lineTotal.toLocaleString("en-US", {
                         minimumFractionDigits: 2,
                         maximumFractionDigits: 2,
                       })}{" "}
@@ -364,7 +364,7 @@ export function PurchasingLineItemsEditor({
           <div className="flex justify-between text-muted-foreground">
             <span>{t("subtotal")}</span>
             <span className="font-mono">
-              {totals.subtotal.toLocaleString(undefined, {
+              {totals.subtotal.toLocaleString("en-US", {
                 minimumFractionDigits: 2,
               })}{" "}
               ر.س
@@ -376,7 +376,7 @@ export function PurchasingLineItemsEditor({
             {readOnly ? (
               <span className="font-mono text-destructive">
                 -
-                {totals.totalDiscount.toLocaleString(undefined, {
+                {totals.totalDiscount.toLocaleString("en-US", {
                   minimumFractionDigits: 2,
                 })}{" "}
                 ر.س
@@ -400,7 +400,7 @@ export function PurchasingLineItemsEditor({
           <div className="flex justify-between text-muted-foreground">
             <span>{t("taxAmount")}</span>
             <span className="font-mono">
-              {totals.taxAmount.toLocaleString(undefined, {
+              {totals.taxAmount.toLocaleString("en-US", {
                 minimumFractionDigits: 2,
               })}{" "}
               ر.س
@@ -410,7 +410,7 @@ export function PurchasingLineItemsEditor({
           <div className="pt-2 border-t flex justify-between font-bold text-base text-foreground">
             <span>{t("grandTotal")}</span>
             <span className="font-mono text-primary">
-              {totals.total.toLocaleString(undefined, {
+              {totals.total.toLocaleString("en-US", {
                 minimumFractionDigits: 2,
               })}{" "}
               ر.س

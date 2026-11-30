@@ -232,7 +232,7 @@ export function OrderDetailClient({ order, warehouses }: OrderDetailClientProps)
           <div className="text-start sm:text-end">
             <span className="text-xs text-muted-foreground block">{t("total")}</span>
             <span className="text-2xl font-bold font-mono text-foreground">
-              {Number(order.total).toLocaleString(undefined, { minimumFractionDigits: 2 })} ر.س
+              {Number(order.total).toLocaleString("en-US", { minimumFractionDigits: 2 })} ر.س
             </span>
           </div>
         </div>
@@ -297,14 +297,14 @@ export function OrderDetailClient({ order, warehouses }: OrderDetailClientProps)
                       {item.quantity} {item.product.unit?.symbol || ""}
                     </td>
                     <td className="p-3 text-end font-mono">
-                      {item.unitPrice.toLocaleString(undefined, { minimumFractionDigits: 2 })} ر.س
+                      {item.unitPrice.toLocaleString("en-US", { minimumFractionDigits: 2 })} ر.س
                     </td>
                     <td className="p-3 text-center font-mono text-xs">%{item.taxRate}</td>
                     <td className="p-3 text-end font-mono text-xs text-muted-foreground">
-                      {item.taxAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })} ر.س
+                      {item.taxAmount.toLocaleString("en-US", { minimumFractionDigits: 2 })} ر.س
                     </td>
                     <td className="p-3 text-end font-mono font-bold">
-                      {item.total.toLocaleString(undefined, { minimumFractionDigits: 2 })} ر.س
+                      {item.total.toLocaleString("en-US", { minimumFractionDigits: 2 })} ر.س
                     </td>
                   </tr>
                 ))}
@@ -327,19 +327,19 @@ export function OrderDetailClient({ order, warehouses }: OrderDetailClientProps)
               <div className="flex justify-between text-muted-foreground text-xs">
                 <span>المجموع الفرعي:</span>
                 <span className="font-mono">
-                  {Number(order.subtotal).toLocaleString(undefined, { minimumFractionDigits: 2 })} ر.س
+                  {Number(order.subtotal).toLocaleString("en-US", { minimumFractionDigits: 2 })} ر.س
                 </span>
               </div>
               <div className="flex justify-between text-muted-foreground text-xs">
                 <span>الضريبة (14%):</span>
                 <span className="font-mono">
-                  {Number(order.tax).toLocaleString(undefined, { minimumFractionDigits: 2 })} ر.س
+                  {Number(order.tax).toLocaleString("en-US", { minimumFractionDigits: 2 })} ر.س
                 </span>
               </div>
               <div className="border-t pt-2 flex justify-between font-bold text-base text-primary">
                 <span>الإجمالي:</span>
                 <span className="font-mono">
-                  {Number(order.total).toLocaleString(undefined, { minimumFractionDigits: 2 })} ر.س
+                  {Number(order.total).toLocaleString("en-US", { minimumFractionDigits: 2 })} ر.س
                 </span>
               </div>
             </div>
@@ -370,7 +370,7 @@ export function OrderDetailClient({ order, warehouses }: OrderDetailClientProps)
                   <div className="flex items-center gap-3">
                     <StatusBadge status={inv.status} />
                     <span className="font-mono font-bold text-xs">
-                      {Number(inv.total).toLocaleString(undefined, { minimumFractionDigits: 2 })} ر.س
+                      {Number(inv.total).toLocaleString("en-US", { minimumFractionDigits: 2 })} ر.س
                     </span>
                   </div>
                 </div>

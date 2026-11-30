@@ -225,7 +225,7 @@ export function OrderDetailClient({ order }: OrderDetailClientProps) {
             <div className="flex justify-between">
               <span className="text-muted-foreground text-xs">المجموع الفرعي:</span>
               <span className="font-mono text-xs">
-                {order.subtotal.toLocaleString(undefined, {
+                {order.subtotal.toLocaleString("en-US", {
                   minimumFractionDigits: 2,
                 })}{" "}
                 ر.س
@@ -236,7 +236,7 @@ export function OrderDetailClient({ order }: OrderDetailClientProps) {
                 <span className="text-xs">الخصم:</span>
                 <span className="font-mono text-xs">
                   -
-                  {order.discount.toLocaleString(undefined, {
+                  {order.discount.toLocaleString("en-US", {
                     minimumFractionDigits: 2,
                   })}{" "}
                   ر.س
@@ -246,7 +246,7 @@ export function OrderDetailClient({ order }: OrderDetailClientProps) {
             <div className="flex justify-between">
               <span className="text-muted-foreground text-xs">ضريبة القيمة المضافة:</span>
               <span className="font-mono text-xs">
-                {order.tax.toLocaleString(undefined, {
+                {order.tax.toLocaleString("en-US", {
                   minimumFractionDigits: 2,
                 })}{" "}
                 ر.س
@@ -255,7 +255,7 @@ export function OrderDetailClient({ order }: OrderDetailClientProps) {
             <div className="flex justify-between pt-1 border-t font-bold text-foreground">
               <span>الإجمالي:</span>
               <span className="font-mono text-primary">
-                {order.total.toLocaleString(undefined, {
+                {order.total.toLocaleString("en-US", {
                   minimumFractionDigits: 2,
                 })}{" "}
                 ر.س
@@ -302,24 +302,24 @@ export function OrderDetailClient({ order }: OrderDetailClientProps) {
                       {item.quantity} {item.product.unit?.symbol}
                     </td>
                     <td className="py-2.5 px-3 text-end font-mono">
-                      {item.unitPrice.toLocaleString(undefined, {
+                      {item.unitPrice.toLocaleString("en-US", {
                         minimumFractionDigits: 2,
                       })}
                     </td>
                     <td className="py-2.5 px-3 text-end font-mono text-muted-foreground">
                       {item.discount > 0
-                        ? item.discount.toLocaleString(undefined, {
+                        ? item.discount.toLocaleString("en-US", {
                             minimumFractionDigits: 2,
                           })
                         : "—"}
                     </td>
                     <td className="py-2.5 px-3 text-end font-mono text-muted-foreground">
-                      {item.taxAmount.toLocaleString(undefined, {
+                      {item.taxAmount.toLocaleString("en-US", {
                         minimumFractionDigits: 2,
                       })}
                     </td>
                     <td className="py-2.5 px-3 text-end font-mono font-bold">
-                      {item.total.toLocaleString(undefined, {
+                      {item.total.toLocaleString("en-US", {
                         minimumFractionDigits: 2,
                       })}{" "}
                       ر.س

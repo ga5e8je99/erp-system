@@ -275,6 +275,55 @@ export async function recordCustomerPaymentTransaction(
       throw new Error("CUSTOMER_NOT_FOUND: Customer does not exist");
     }
 
+    // 1. Validate the targeted invoice BEFORE anything is written:
+    //    it must exist, belong to this customer, still be open, and the
+    //    payment must not exceed what is still owed on it.
+    let payableInvoice: {
+      id: string;
+      total: Prisma.Decimal;
+      paidAmount: Prisma.Decimal;
+    } | null = null;
+
+    if (invoiceId) {
+      const invoice = await tx.salesInvoice.findUnique({
+        where: { id: invoiceId },
+        select: {
+          id: true,
+          customerId: true,
+          total: true,
+          paidAmount: true,
+          status: true,
+        },
+      });
+
+      if (!invoice) {
+        throw new Error("INVOICE_NOT_FOUND: الفاتورة المحددة غير موجودة");
+      }
+      if (invoice.customerId !== customerId) {
+        throw new Error("INVOICE_CUSTOMER_MISMATCH: الفاتورة المحددة لا تخص هذا العميل");
+      }
+      if (
+        invoice.status === SalesInvoiceStatus.DRAFT ||
+        invoice.status === SalesInvoiceStatus.VOID
+      ) {
+        throw new Error(
+          "INVOICE_NOT_PAYABLE: لا يمكن تسجيل سداد على فاتورة مسودة أو ملغاة"
+        );
+      }
+
+      const remaining = Number(invoice.total) - Number(invoice.paidAmount);
+      if (remaining <= 0.009) {
+        throw new Error("INVOICE_ALREADY_PAID: هذه الفاتورة مسددة بالكامل");
+      }
+      if (amount - remaining > 0.009) {
+        throw new Error(
+          `PAYMENT_EXCEEDS_BALANCE: المبلغ (${amount.toFixed(2)}) أكبر من المتبقي على الفاتورة (${remaining.toFixed(2)})`
+        );
+      }
+
+      payableInvoice = invoice;
+    }
+
     const companySettings = await tx.companySettings.findFirst();
     const paymentNumber = await getNextSalesDocNumber(
       tx,
@@ -296,29 +345,24 @@ export async function recordCustomerPaymentTransaction(
       },
     });
 
-    // 2. If invoice targeted, update invoice paid amount & status
-    if (invoiceId) {
-      const invoice = await tx.salesInvoice.findUnique({
-        where: { id: invoiceId },
+    // 2. If an invoice was targeted, update its paid amount & status
+    if (payableInvoice) {
+      const currentPaid = Number(payableInvoice.paidAmount);
+      const newPaid = currentPaid + amount;
+      const invoiceTotal = Number(payableInvoice.total);
+
+      const newStatus =
+        newPaid >= invoiceTotal - 0.009
+          ? SalesInvoiceStatus.PAID
+          : SalesInvoiceStatus.PARTIALLY_PAID;
+
+      await tx.salesInvoice.update({
+        where: { id: payableInvoice.id },
+        data: {
+          paidAmount: new Prisma.Decimal(newPaid),
+          status: newStatus,
+        },
       });
-      if (invoice) {
-        const currentPaid = Number(invoice.paidAmount);
-        const newPaid = currentPaid + amount;
-        const invoiceTotal = Number(invoice.total);
-
-        const newStatus =
-          newPaid >= invoiceTotal
-            ? SalesInvoiceStatus.PAID
-            : SalesInvoiceStatus.PARTIALLY_PAID;
-
-        await tx.salesInvoice.update({
-          where: { id: invoiceId },
-          data: {
-            paidAmount: new Prisma.Decimal(newPaid),
-            status: newStatus,
-          },
-        });
-      }
     }
 
     // 3. Decrease Customer Balance

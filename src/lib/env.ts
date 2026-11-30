@@ -112,10 +112,14 @@ function parseEnv(): Env {
 
   const rawEnv = {
     DATABASE_URL: rawDatabaseUrl,
+    // Never fall back to a hardcoded secret in production: it is published in
+    // the repository, so anyone could forge a session token. Fail closed instead.
     AUTH_SECRET:
       process.env.AUTH_SECRET ||
       process.env.NEXTAUTH_SECRET ||
-      "masar-erp-demo-secret-key-at-least-32-chars-long",
+      (isBuildOrTest || process.env.NODE_ENV !== "production"
+        ? "masar-erp-local-development-secret-only"
+        : ""),
     AUTH_TRUST_HOST:
       typeof process.env.AUTH_TRUST_HOST === "boolean"
         ? process.env.AUTH_TRUST_HOST
@@ -125,7 +129,7 @@ function parseEnv(): Env {
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL || fallbackAppUrl,
     CRON_SECRET:
       process.env.CRON_SECRET ||
-      "masar-erp-demo-cron-secret-32-characters-secure",
+      (isBuildOrTest || process.env.NODE_ENV !== "production" ? "masar-erp-local-cron-secret" : ""),
     BLOB_READ_WRITE_TOKEN: process.env.BLOB_READ_WRITE_TOKEN,
     NODE_ENV: (process.env.NODE_ENV as "development" | "production" | "test") || "development",
     ADMIN_INITIAL_PASSWORD: process.env.ADMIN_INITIAL_PASSWORD,

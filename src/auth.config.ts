@@ -18,6 +18,11 @@ export const authConfig: NextAuthConfig = {
   // handler saw https), every session failed to decrypt in middleware and
   // logged-in users were bounced back to /login.
   useSecureCookies: process.env.NODE_ENV === "production",
+  // Resolve the SAME secret in both runtimes. The Node auth route reads
+  // env.AUTH_SECRET (with a local fallback); the Edge middleware reads the raw
+  // process env. When only the Node side had a secret, the middleware could not
+  // decrypt any session and every signed-in visitor was bounced to /login.
+  secret: process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET,
   session: { strategy: "jwt" },
   providers: [], // Credential provider attached in src/lib/auth.ts
   callbacks: {

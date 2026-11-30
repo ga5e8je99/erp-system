@@ -162,7 +162,7 @@ export function PurchaseInvoicesTable({
         header: t("grandTotal"),
         cell: ({ row }) => (
           <div className="font-mono font-bold text-end">
-            {row.original.total.toLocaleString("en-US", {
+            {row.original.total.toLocaleString(undefined, {
               minimumFractionDigits: 2,
             })}{" "}
             ر.س
@@ -174,7 +174,7 @@ export function PurchaseInvoicesTable({
         header: t("paidAmount"),
         cell: ({ row }) => (
           <div className="font-mono text-end text-emerald-600">
-            {row.original.paidAmount.toLocaleString("en-US", {
+            {row.original.paidAmount.toLocaleString(undefined, {
               minimumFractionDigits: 2,
             })}{" "}
             ر.س

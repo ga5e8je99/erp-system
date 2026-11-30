@@ -148,24 +148,24 @@ export function PrintablePO({ order }: PrintablePoProps) {
                     {item.quantity} {item.product.unit?.symbol}
                   </td>
                   <td className="py-3 px-3 text-end font-mono">
-                    {item.unitPrice.toLocaleString("en-US", {
+                    {item.unitPrice.toLocaleString(undefined, {
                       minimumFractionDigits: 2,
                     })}
                   </td>
                   <td className="py-3 px-3 text-end font-mono text-muted-foreground">
                     {item.discount > 0
-                      ? item.discount.toLocaleString("en-US", {
+                      ? item.discount.toLocaleString(undefined, {
                           minimumFractionDigits: 2,
                         })
                       : "—"}
                   </td>
                   <td className="py-3 px-3 text-end font-mono text-muted-foreground">
-                    {item.taxAmount.toLocaleString("en-US", {
+                    {item.taxAmount.toLocaleString(undefined, {
                       minimumFractionDigits: 2,
                     })}
                   </td>
                   <td className="py-3 px-3 text-end font-mono font-bold">
-                    {item.total.toLocaleString("en-US", {
+                    {item.total.toLocaleString(undefined, {
                       minimumFractionDigits: 2,
                     })}{" "}
                     ر.س
@@ -182,7 +182,7 @@ export function PrintablePO({ order }: PrintablePoProps) {
             <div className="flex justify-between text-muted-foreground">
               <span>المجموع الفرعي:</span>
               <span className="font-mono font-medium">
-                {order.subtotal.toLocaleString("en-US", {
+                {order.subtotal.toLocaleString(undefined, {
                   minimumFractionDigits: 2,
                 })}{" "}
                 ر.س
@@ -193,7 +193,7 @@ export function PrintablePO({ order }: PrintablePoProps) {
                 <span>إجمالي الخصم:</span>
                 <span className="font-mono">
                   -
-                  {order.discount.toLocaleString("en-US", {
+                  {order.discount.toLocaleString(undefined, {
                     minimumFractionDigits: 2,
                   })}{" "}
                   ر.س
@@ -203,7 +203,7 @@ export function PrintablePO({ order }: PrintablePoProps) {
             <div className="flex justify-between text-muted-foreground">
               <span>ضريبة القيمة المضافة:</span>
               <span className="font-mono font-medium">
-                {order.tax.toLocaleString("en-US", {
+                {order.tax.toLocaleString(undefined, {
                   minimumFractionDigits: 2,
                 })}{" "}
                 ر.س
@@ -212,7 +212,7 @@ export function PrintablePO({ order }: PrintablePoProps) {
             <div className="flex justify-between font-bold text-sm text-foreground pt-2 border-t">
               <span>الإجمالي الصافي:</span>
               <span className="font-mono text-primary">
-                {order.total.toLocaleString("en-US", {
+                {order.total.toLocaleString(undefined, {
                   minimumFractionDigits: 2,
                 })}{" "}
                 ر.س

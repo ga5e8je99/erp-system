@@ -106,7 +106,7 @@ export function ReturnsTable({
         header: t("total"),
         cell: ({ row }) => (
           <span className="font-mono font-bold text-destructive">
-            -{Number(row.original.total).toLocaleString("en-US", {
+            -{Number(row.original.total).toLocaleString(undefined, {
               minimumFractionDigits: 2,
             })}{" "}
             ر.س

@@ -192,7 +192,7 @@ export function InvoiceDetailClient({ invoice }: InvoiceDetailClientProps) {
             <div className="flex justify-between">
               <span className="text-muted-foreground text-xs">الإجمالي المطلوب:</span>
               <span className="font-mono text-xs font-bold">
-                {invoice.total.toLocaleString("en-US", {
+                {invoice.total.toLocaleString(undefined, {
                   minimumFractionDigits: 2,
                 })}{" "}
                 ر.س
@@ -201,7 +201,7 @@ export function InvoiceDetailClient({ invoice }: InvoiceDetailClientProps) {
             <div className="flex justify-between text-emerald-600">
               <span className="text-xs">المبلغ المسدد:</span>
               <span className="font-mono text-xs">
-                {invoice.paidAmount.toLocaleString("en-US", {
+                {invoice.paidAmount.toLocaleString(undefined, {
                   minimumFractionDigits: 2,
                 })}{" "}
                 ر.س
@@ -210,7 +210,7 @@ export function InvoiceDetailClient({ invoice }: InvoiceDetailClientProps) {
             <div className="flex justify-between pt-1 border-t font-bold text-rose-600">
               <span>المتبقي:</span>
               <span className="font-mono">
-                {remaining.toLocaleString("en-US", {
+                {remaining.toLocaleString(undefined, {
                   minimumFractionDigits: 2,
                 })}{" "}
                 ر.س
@@ -257,24 +257,24 @@ export function InvoiceDetailClient({ invoice }: InvoiceDetailClientProps) {
                       {item.quantity} {item.product.unit?.symbol}
                     </td>
                     <td className="py-2.5 px-3 text-end font-mono">
-                      {item.unitPrice.toLocaleString("en-US", {
+                      {item.unitPrice.toLocaleString(undefined, {
                         minimumFractionDigits: 2,
                       })}
                     </td>
                     <td className="py-2.5 px-3 text-end font-mono text-muted-foreground">
                       {item.discount > 0
-                        ? item.discount.toLocaleString("en-US", {
+                        ? item.discount.toLocaleString(undefined, {
                             minimumFractionDigits: 2,
                           })
                         : "—"}
                     </td>
                     <td className="py-2.5 px-3 text-end font-mono text-muted-foreground">
-                      {item.taxAmount.toLocaleString("en-US", {
+                      {item.taxAmount.toLocaleString(undefined, {
                         minimumFractionDigits: 2,
                       })}
                     </td>
                     <td className="py-2.5 px-3 text-end font-mono font-bold">
-                      {item.total.toLocaleString("en-US", {
+                      {item.total.toLocaleString(undefined, {
                         minimumFractionDigits: 2,
                       })}{" "}
                       ر.س
@@ -318,7 +318,7 @@ export function InvoiceDetailClient({ invoice }: InvoiceDetailClientProps) {
                       </td>
                       <td className="py-2 px-3">{p.method}</td>
                       <td className="py-2 px-3 text-end font-mono font-bold text-emerald-600">
-                        {p.amount.toLocaleString("en-US", {
+                        {p.amount.toLocaleString(undefined, {
                           minimumFractionDigits: 2,
                         })}{" "}
                         ر.س

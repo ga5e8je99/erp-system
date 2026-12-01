@@ -1,8 +1,8 @@
 /**
  * Masar sample data (additive, idempotent).
  * Clearly fictional customers, suppliers and documents so the app looks alive
- * in screenshots. Runs ONLY when there are no customers and no sales invoices,
- * so it can never mix with real records. Never touches users, stock levels or
+ * in screenshots. Runs ONLY when there are no sales invoices and no sample customer codes yet,
+ * and uses its own document codes; it never edits existing customers. Never touches users, stock levels or
  * existing rows.
  */
 import { PrismaClient } from "@prisma/client";
@@ -30,9 +30,9 @@ function totals(ls: Line[]) {
 }
 
 async function main() {
-  const existingCustomers = await prisma.customer.count();
+  const existingSample = await prisma.customer.count({ where: { code: { in: ["CUS-00001", "CUS-00002", "CUS-00003", "CUS-00004"] } } });
   const existingInvoices = await prisma.salesInvoice.count();
-  if (existingCustomers > 0 || existingInvoices > 0) {
+  if (existingSample > 0 || existingInvoices > 0) {
     console.log("[masar-demo] data already present, skipping");
     return;
   }

@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && (prisma migrate deploy && tsx prisma/seed-prod.ts || true) && (tsx prisma/seed-masar-demo.ts || true) && next build && node -e \"const fs=require('fs'); if(fs.existsSync('.next/standalone')){fs.cpSync('.next/static', '.next/standalone/.next/static', {recursive:true}); fs.cpSync('public', '.next/standalone/public', {recursive:true});}\"",
+    "build": "prisma generate && (prisma migrate deploy && tsx prisma/seed-prod.ts || true) && (tsx prisma/seed-masar-demo.ts || true) && (tsx prisma/seed-masar-demo-2.ts || true) && next build && node -e \"const fs=require('fs'); if(fs.existsSync('.next/standalone')){fs.cpSync('.next/static', '.next/standalone/.next/static', {recursive:true}); fs.cpSync('public', '.next/standalone/public', {recursive:true});}\"",
     "start": "node --env-file-if-exists=.env .next/standalone/server.js",
     "postinstall": "prisma generate",
     "lint": "eslint",

@@ -37,7 +37,7 @@ export function formatMoney(
   options: MoneyOptions = {}
 ): string {
   const {
-    currency = "EGP",
+    currency = "SAR",
     locale = "ar-EG",
     decimals = 2,
     useArabicIndicDigits = false,
@@ -64,7 +64,7 @@ export function formatCurrency(
   options: MoneyOptions = {}
 ): string {
   const {
-    currency = "EGP",
+    currency = "SAR",
     locale = "ar-EG",
     decimals = 2,
     useArabicIndicDigits = false,

@@ -17,8 +17,8 @@ export interface CompanySettingsFormatConfig {
 
 // Global active settings cache (fallback defaults)
 let activeSettings: CompanySettingsFormatConfig = {
-  currency: "EGP",
-  currencySymbol: "ج.م",
+  currency: "SAR",
+  currencySymbol: "ر.س",
   decimalPlaces: 2,
   useArabicIndicDigits: false,
 };
@@ -60,7 +60,7 @@ export function formatCurrency(
   const useArabicIndic = options.useArabicIndicDigits ?? mergedSettings.useArabicIndicDigits ?? false;
   const numberingSystem = useArabicIndic ? "arab" : "latn";
   const locale = options.locale || "ar-EG";
-  const currency = options.currency || mergedSettings.currency || "EGP";
+  const currency = options.currency || mergedSettings.currency || "SAR";
 
   try {
     return new Intl.NumberFormat(locale, {

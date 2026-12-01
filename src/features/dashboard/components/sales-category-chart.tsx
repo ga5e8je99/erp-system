@@ -68,7 +68,7 @@ export function SalesCategoryChart({ data }: SalesCategoryChartProps) {
                 <Tooltip
                   wrapperStyle={{ direction: isArabic ? "rtl" : "ltr" }}
                   formatter={(val: unknown) => [
-                    `${formatVal(Number(val))} ${isArabic ? "ج.م" : "EGP"}`,
+                    `${formatVal(Number(val))} ${isArabic ? "ر.س" : "SAR"}`,
                     isArabic ? "الإيراد" : "Revenue",
                   ]}
                   labelStyle={{ fontWeight: "bold", fontSize: 12, color: "var(--foreground, #0F172A)" }}

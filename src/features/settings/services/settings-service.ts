@@ -21,8 +21,8 @@ export async function getCompanySettings() {
     settings = await db.companySettings.create({
       data: {
         name: "شركة مسار للتجارة والتوزيع",
-        currency: "EGP",
-        currencySymbol: "ج.م",
+        currency: "SAR",
+        currencySymbol: "ر.س",
         decimalPlaces: 2,
         defaultTaxRate: 14.0,
       },

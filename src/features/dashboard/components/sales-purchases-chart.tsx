@@ -100,7 +100,7 @@ export function SalesPurchasesChart({ data }: SalesPurchasesChartProps) {
                 <Tooltip
                   wrapperStyle={{ direction: isArabic ? "rtl" : "ltr" }}
                   formatter={(val: unknown, name?: unknown) => [
-                    `${formatVal(Number(val))} ${isArabic ? "ج.م" : "EGP"}`,
+                    `${formatVal(Number(val))} ${isArabic ? "ر.س" : "SAR"}`,
                     name === "sales" || name === (isArabic ? "المبيعات" : "Sales")
                       ? (isArabic ? "المبيعات" : "Sales")
                       : (isArabic ? "المشتريات" : "Purchases"),

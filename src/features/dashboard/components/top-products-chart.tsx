@@ -122,7 +122,7 @@ export function TopProductsChart({ data }: TopProductsChartProps) {
                         {formatVal(item.totalRevenue)}
                       </span>
                       <span className="text-[10px] text-muted-foreground">
-                        {isArabic ? "ج.م" : "EGP"}
+                        {isArabic ? "ر.س" : "SAR"}
                       </span>
                     </div>
                   </div>
@@ -161,7 +161,7 @@ export function TopProductsChart({ data }: TopProductsChartProps) {
                 <Tooltip
                   wrapperStyle={{ direction: isArabic ? "rtl" : "ltr" }}
                   formatter={(val: unknown) => [
-                    `${formatVal(Number(val))} ${isArabic ? "ج.م" : "EGP"}`,
+                    `${formatVal(Number(val))} ${isArabic ? "ر.س" : "SAR"}`,
                     isArabic ? "الإيراد" : "Revenue",
                   ]}
                   labelFormatter={(_label, payload) => {

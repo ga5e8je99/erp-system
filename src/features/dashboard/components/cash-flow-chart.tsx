@@ -109,7 +109,7 @@ export function CashFlowChart({ data }: CashFlowChartProps) {
                 <Tooltip
                   wrapperStyle={{ direction: isArabic ? "rtl" : "ltr" }}
                   formatter={(val: unknown, name?: unknown) => [
-                    `${formatVal(Number(val))} ${isArabic ? "ج.م" : "EGP"}`,
+                    `${formatVal(Number(val))} ${isArabic ? "ر.س" : "SAR"}`,
                     name === "inflow" || name === (isArabic ? "المقبوضات (الداخل)" : "Inflow")
                       ? (isArabic ? "المقبوضات" : "Inflow")
                       : (isArabic ? "المدفوعات" : "Outflow"),

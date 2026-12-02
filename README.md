@@ -199,9 +199,9 @@ npm run dev
 Visit **[http://localhost:3000](http://localhost:3000)** (auto-routes to `/ar/dashboard` or `/en/dashboard`).
 
 <a id="default-credentials"></a>
-> **Default Admin Credentials (Development / Seeding):**
-> - **Email:** `admin@masar.local`
-> - **Password:** `Admin@12345`
+> **Local development only:** the seeded admin account is `admin@masar.local`. In development and in the CI test run, its password is `Admin@12345`.
+>
+> **Never use this password in production.** Set a strong, unique `ADMIN_INITIAL_PASSWORD` before the first production seed (see [Production Deployment](#-production-deployment)), and change the admin password on any public demo.
 
 ---
 

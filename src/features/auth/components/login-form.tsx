@@ -14,6 +14,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Link } from "@/i18n/routing";
 import { AlertCircle, Loader2, KeyRound, Eye, EyeOff } from "lucide-react";
 
+// Public demo account: read-only "Viewer" role, password is public by design.
+const DEMO_EMAIL = "demo@masar.local";
+const DEMO_PASSWORD = "MasarDemo2026";
+
 export function LoginForm({ locale }: { locale: string }) {
   const t = useTranslations("auth");
   const searchParams = useSearchParams();
@@ -41,13 +45,17 @@ export function LoginForm({ locale }: { locale: string }) {
   const rememberMe = watch("rememberMe");
 
   const onSubmit = async (data: LoginInput) => {
+    await doSignIn(data.email, data.password);
+  };
+
+  const doSignIn = async (email: string, password: string) => {
     setIsLoading(true);
     setErrorMessage(null);
 
     try {
       const result = await signIn("credentials", {
-        email: data.email,
-        password: data.password,
+        email,
+        password,
         redirect: false,
         callbackUrl,
       });
@@ -103,13 +111,9 @@ export function LoginForm({ locale }: { locale: string }) {
     }
   };
 
-  const isDev = process.env.NODE_ENV !== "production";
-
-  const handleFillDemo = isDev
-    ? () => {
-        setValue("email", "admin@masar.local", { shouldValidate: true });
-      }
-    : undefined;
+  const handleDemoSignIn = () => {
+    void doSignIn(DEMO_EMAIL, DEMO_PASSWORD);
+  };
 
   return (
     <div className="w-full max-w-md space-y-6">
@@ -207,31 +211,18 @@ export function LoginForm({ locale }: { locale: string }) {
         </Button>
       </form>
 
-      {/* Demo Credentials Helper Box (Local development only) */}
-      {isDev && handleFillDemo && (
-        <div className="rounded-lg border bg-muted/40 p-4 text-xs">
-          <div className="flex items-center justify-between">
-            <span className="font-semibold text-foreground flex items-center gap-1.5">
-              <KeyRound className="h-3.5 w-3.5 text-primary" />
-              {t("demoCredentialsHint")}
-            </span>
-            <Button
-              type="button"
-              variant="ghost"
-              size="xs"
-              onClick={handleFillDemo}
-              className="text-primary hover:text-primary/80"
-            >
-              {t("autoFill")}
-            </Button>
-          </div>
-          <div className="mt-2 space-y-1 font-mono text-muted-foreground">
-            <div>
-              {t("emailLabel")}: <span className="text-foreground">admin@masar.local</span>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* One-click sign-in with the read-only public demo account (Viewer role) */}
+      <Button
+        type="button"
+        variant="outline"
+        className="w-full"
+        onClick={handleDemoSignIn}
+        disabled={isLoading}
+        data-testid="demo-signin"
+      >
+        <KeyRound className="me-2 h-4 w-4" />
+        {t("demoSignInButton")}
+      </Button>
     </div>
   );
 }

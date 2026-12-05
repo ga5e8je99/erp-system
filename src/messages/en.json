@@ -222,6 +222,7 @@
     "invalidCredentials": "Invalid credentials. Please verify and try again.",
     "rateLimited": "Too many failed attempts. Please wait 15 minutes before trying again.",
     "demoCredentialsHint": "Development Admin Account:",
+    "demoSignInButton": "Try with a demo account",
     "heroTitle": "Unified & Intelligent Trading ERP",
     "heroDescription": "Seamlessly manage inventory, quotations, invoicing, general ledger, and human resources.",
     "forgotPasswordTitle": "Reset Password",

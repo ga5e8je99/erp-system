@@ -111,3 +111,9 @@ erDiagram
 ### 5. Double-Entry Accounting Invariant
 - Every journal transaction contains multiple `JournalLine` rows.
 - Total Debits must strictly equal Total Credits before `JournalEntry` status transitions from `DRAFT` to `POSTED`.
+
+### 6. Inventory Cost Snapshots & GRNI
+- `StockMovement.unitCost` records the unit cost at the moment the movement is created, and `StockMovement.costBackfilled` marks rows whose cost was estimated by the backfill migration rather than captured at creation. COGS and stock valuation reports read this snapshot instead of the product's current weighted average.
+- `SalesInvoiceItem.unitCost` keeps the COGS cost used when an invoice was issued, so voiding or returning against it reverses the exact amount that was posted.
+- Goods receipts credit `2140` (Goods Received Not Invoiced) instead of posting straight to `1140`. Matched supplier invoices debit `2140` for the received quantity and post the price gap to `5110` (Purchase Price Variance). `GoodsReceiptItem.invoicedQuantity` tracks how much of each receipt line has been cleared.
+- `DeliveryNote` / `DeliveryNoteItem` mirror `GoodsReceipt` on the outbound side: one row per dispatch, one line per order line, each carrying the cost snapshot taken when the goods left stock.

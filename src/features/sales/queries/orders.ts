@@ -78,10 +78,26 @@ export async function getOrderById(id: string) {
       invoices: {
         select: { id: true, invoiceNumber: true, status: true, total: true, paidAmount: true },
       },
+      deliveryNotes: {
+        orderBy: { deliveryDate: "desc" },
+        select: {
+          id: true,
+          noteNumber: true,
+          deliveryDate: true,
+          notes: true,
+          warehouse: { select: { id: true, name: true, code: true } },
+          items: { select: { id: true, orderItemId: true, quantity: true } },
+        },
+      },
       items: {
         include: {
           product: {
             select: { id: true, name: true, sku: true, costPrice: true, unit: { select: { symbol: true } } },
+          },
+          deliveryItems: { select: { id: true, quantity: true } },
+          invoiceItems: {
+            where: { invoice: { status: { not: "VOID" } } },
+            select: { id: true, quantity: true },
           },
         },
       },
@@ -105,14 +121,30 @@ export async function getOrderById(id: string) {
       total: Number(inv.total),
       paidAmount: Number(inv.paidAmount),
     })),
-    items: order.items.map((item) => ({
-      ...item,
-      quantity: Number(item.quantity),
-      unitPrice: Number(item.unitPrice),
-      discount: Number(item.discount || 0),
-      taxRate: Number(item.taxRate),
-      taxAmount: Number(item.taxAmount),
-      total: Number(item.total),
-    })),
+    items: order.items.map((item) => {
+      const deliveredQuantity = item.deliveryItems.reduce(
+        (sum, line) => sum + Number(line.quantity),
+        0
+      );
+      const invoicedQuantity = item.invoiceItems.reduce(
+        (sum, line) => sum + Number(line.quantity),
+        0
+      );
+      const quantity = Number(item.quantity);
+
+      return {
+        ...item,
+        quantity,
+        unitPrice: Number(item.unitPrice),
+        discount: Number(item.discount || 0),
+        taxRate: Number(item.taxRate),
+        taxAmount: Number(item.taxAmount),
+        total: Number(item.total),
+        deliveredQuantity,
+        invoicedQuantity,
+        remainingToDeliver: Math.max(0, quantity - deliveredQuantity),
+        remainingToInvoice: Math.max(0, deliveredQuantity - invoicedQuantity),
+      };
+    }),
   });
 }

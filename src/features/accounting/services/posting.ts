@@ -27,6 +27,8 @@ export interface AccountMappings {
   salesAccountId: string;
   cogsAccountId: string;
   inventoryAccountId: string;
+  grniAccountId: string;
+  ppvAccountId: string;
   taxAccountId: string;
   cashAccountId: string;
   bankAccountId: string;
@@ -66,6 +68,8 @@ export async function getPostingAccountMappings(tx: DbClient): Promise<AccountMa
       salesAccountId: true,
       cogsAccountId: true,
       inventoryAccountId: true,
+      grniAccountId: true,
+      ppvAccountId: true,
       taxAccountId: true,
       cashAccountId: true,
       bankAccountId: true,
@@ -104,6 +108,8 @@ export async function getPostingAccountMappings(tx: DbClient): Promise<AccountMa
     salesAccountId,
     cogsAccountId,
     inventoryAccountId,
+    grniAccountId,
+    ppvAccountId,
     taxAccountId,
     cashAccountId,
     bankAccountId,
@@ -115,6 +121,8 @@ export async function getPostingAccountMappings(tx: DbClient): Promise<AccountMa
     resolveAccount(settings?.salesAccountId, "4100"),
     resolveAccount(settings?.cogsAccountId, "5100"),
     resolveAccount(settings?.inventoryAccountId, "1140"),
+    resolveAccount(settings?.grniAccountId, "2140"),
+    resolveAccount(settings?.ppvAccountId, "5110"),
     resolveAccount(settings?.taxAccountId, "2120"),
     resolveAccount(settings?.cashAccountId, "1110"),
     resolveAccount(settings?.bankAccountId, "1120"),
@@ -128,6 +136,8 @@ export async function getPostingAccountMappings(tx: DbClient): Promise<AccountMa
     salesAccountId,
     cogsAccountId,
     inventoryAccountId,
+    grniAccountId,
+    ppvAccountId,
     taxAccountId,
     cashAccountId,
     bankAccountId,

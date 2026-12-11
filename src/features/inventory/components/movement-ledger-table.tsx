@@ -29,6 +29,8 @@ export interface StockMovementItem {
   warehouseId: string;
   type: StockMovementType;
   quantity: number;
+  unitCost: number;
+  costBackfilled: boolean;
   referenceType: string | null;
   referenceId: string | null;
   note: string | null;
@@ -207,6 +209,25 @@ export function MovementLedgerTable({
       },
     },
     {
+      accessorKey: "unitCost",
+      header: t("unitCost"),
+      cell: ({ row }) => {
+        const m = row.original;
+        return (
+          <div className="flex flex-col">
+            <span className="font-mono text-xs">
+              {m.unitCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+            </span>
+            {m.costBackfilled && (
+              <span className="text-[10px] text-amber-600 dark:text-amber-400">
+                {t("costBackfilled")}
+              </span>
+            )}
+          </div>
+        );
+      },
+    },
+    {
       accessorKey: "referenceId",
       header: t("reference"),
       cell: ({ row }) => (
@@ -242,6 +263,8 @@ export function MovementLedgerTable({
     Warehouse: m.warehouse.name,
     Quantity: m.quantity,
     Unit: m.product.unit.symbol,
+    UnitCost: m.unitCost,
+    CostBackfilled: m.costBackfilled ? "yes" : "no",
     Reference: m.referenceId || "",
     Note: m.note || "",
   }));

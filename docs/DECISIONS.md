@@ -214,3 +214,15 @@
      - **Optimistic UI**: Implemented immediate UI status toggling for users and products with automatic rollback on server error.
      - **Mobile Responsiveness**: Applied sticky first column pinning (`[&_th:first-child]:sticky [&_td:first-child]:sticky`) across all data tables for smooth horizontal scrolling on mobile and tablet displays.
      - **Locale Formatting**: Updated `src/lib/money.ts` to support Western Latin digits by default in Arabic mode, with optional Arabic-Indic numerals (`numberingSystem: "arab"`) driven by company settings.
+
+## ADR 022: Delivery Notes, GRNI Posting & Cost Snapshots
+- **Status:** Accepted
+- **Context:** Three gaps surfaced in the ERP audit:
+  1. Sales orders jumped straight to invoice, so `SalesOrderStatus.FULFILLED` was set by invoicing and partial delivery was impossible.
+  2. Goods receipts moved stock and recomputed WAC but posted no journal entry, so the stock ledger and the Inventory account drifted apart.
+  3. COGS was recomputed from today's weighted average cost at invoice time, so a cost change restated past months.
+- **Decision:**
+  1. **Delivery notes (`DeliveryNote`, `DeliveryNoteItem`)** are raised from a confirmed sales order and are the only path that moves ordered goods out of stock. Each line carries `orderItemId`, so delivery is tracked per order line rather than per product, and partial delivery across several notes is supported. The order rolls to `FULFILLED` once every line's delivered quantity reaches the ordered quantity. Invoicing only bills delivered-but-unbilled quantity (`SalesInvoiceItem.orderItemId` / `deliveryNoteItemId`), and the server rejects any invoice line that exceeds it. `convertOrderToInvoiceAction` bills the delivered remainder and no longer sets `FULFILLED` itself.
+  2. **Goods receipts post Dr Inventory / Cr Goods Received Not Invoiced (2140)** at receipt cost. A supplier invoice matched to a receipt (or to a PO with receipts) clears GRNI for the received quantity at the cost the receipt posted, books the difference between invoice price and receipt cost to Purchase Price Variance (5110), and only capitalises quantity that has no receipt behind it — the behaviour a receipt-less invoice already had. `GoodsReceiptItem.invoicedQuantity` records how much of each receipt line has been cleared, so one receipt can never be cleared twice. Both accounts are seeded with a migration and mapped in `CompanySettings`.
+  3. **Cost snapshot on the movement.** `StockMovement.unitCost` stores the unit cost at the moment the movement is created (explicit receipt cost for IN movements, the product's WAC for OUT/transfer/adjustment). COGS reads that snapshot instead of the current `Product.costPrice`, and `SalesInvoiceItem.unitCost` keeps it for exact reversals on void and return. Historical movements were backfilled with the product's current cost and flagged `costBackfilled = true` so reports can tell estimated rows from captured ones.
+  4. Delivery notes move stock only; the sales invoice still posts the COGS/Inventory entry, now at snapshot cost. Nothing posts stock or cost twice.

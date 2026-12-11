@@ -134,6 +134,7 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
         { titleKey: "customers", href: "/sales/customers", permission: "sales.customer.view" },
         { titleKey: "quotations", href: "/sales/quotations", permission: "sales.quotation.view" },
         { titleKey: "orders", href: "/sales/orders", permission: "sales.order.view" },
+        { titleKey: "deliveries", href: "/sales/deliveries", permission: "sales.order.view" },
         { titleKey: "invoices", href: "/sales/invoices", permission: "sales.invoice.view" },
         { titleKey: "payments", href: "/sales/payments", permission: "sales.payment.create" },
         { titleKey: "returns", href: "/sales/returns", permission: "sales.return.manage" },

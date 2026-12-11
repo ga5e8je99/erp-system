@@ -4,6 +4,7 @@ import * as React from "react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { fromMinorUnits, toMinorUnits } from "@/lib/money";
+import { brand } from "@/branding";
 
 export interface CurrencyInputProps
   extends Omit<React.ComponentProps<"input">, "value" | "onChange"> {
@@ -18,7 +19,7 @@ export interface CurrencyInputProps
 export function CurrencyInput({
   value,
   onChange,
-  currency = "ر.س",
+  currency = brand.locale.currencySymbol.ar,
   decimals = 2,
   className,
   disabled,

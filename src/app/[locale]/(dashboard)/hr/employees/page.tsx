@@ -11,7 +11,7 @@ import { EmployeesTable } from "@/features/hr/components/employees-table";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("hr.employees");
   return {
-    title: `${t("title")} | Masar ERP`,
+    title: `${t("title")}`,
     description: t("description"),
   };
 }

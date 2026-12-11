@@ -23,6 +23,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { z } from "zod";
+import { brand } from "@/branding";
 
 const userDialogSchema = z.object({
   name: z.string().min(2, "الاسم يجب أن يكون حرفين على الأقل"),
@@ -167,7 +168,7 @@ export function UserFormDialog({
             <Input
               id="email"
               type="email"
-              placeholder="user@masar.local"
+              placeholder={`user@${brand.demo.emailDomain}`}
               {...register("email")}
             />
             {errors.email && (

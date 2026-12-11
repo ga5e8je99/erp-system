@@ -11,7 +11,7 @@ import { StockAdjustmentTrigger } from "@/features/inventory/components/stock-ad
 import { StockMovementType } from "@prisma/client";
 
 export const metadata: Metadata = {
-  title: "تسويات المخزون | Masar ERP",
+  title: "تسويات المخزون",
 };
 
 interface AdjustmentsPageProps {

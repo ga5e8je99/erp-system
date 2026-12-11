@@ -18,7 +18,7 @@ export async function generateMetadata({
   const { id } = await params;
   const product = await getProductById(id);
   return {
-    title: product ? `${product.name} (${product.sku}) | Masar ERP` : "تفاصيل المنتج | Masar ERP",
+    title: product ? `${product.name} (${product.sku})` : "تفاصيل المنتج",
   };
 }
 

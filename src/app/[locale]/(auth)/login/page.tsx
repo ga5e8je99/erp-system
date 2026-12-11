@@ -2,9 +2,10 @@ import React, { Suspense } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/routing";
 import { LoginForm } from "@/features/auth/components/login-form";
+import { BrandLogo } from "@/branding/brand-logo";
+import { brand, brandProductName } from "@/branding";
 import { Button } from "@/components/ui/button";
 import {
-  Building2,
   Languages,
   Boxes,
   ReceiptText,
@@ -61,7 +62,7 @@ export default async function LoginPage({ params }: LoginPageProps) {
         {/* Brand Header */}
         <div className="relative z-10 flex items-center gap-3">
           <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-lg shadow-primary/25">
-            <Building2 className="h-6 w-6" />
+            <BrandLogo size={24} variant="hero" locale={locale} />
           </div>
           <div>
             <h2 className="text-xl font-bold tracking-tight text-white">
@@ -122,7 +123,7 @@ export default async function LoginPage({ params }: LoginPageProps) {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 lg:hidden">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <Building2 className="h-5 w-5" />
+              <BrandLogo size={20} variant="hero" locale={locale} />
             </div>
             <span className="font-bold text-base">{tCommon("appName")}</span>
           </div>
@@ -148,7 +149,7 @@ export default async function LoginPage({ params }: LoginPageProps) {
         <div className="text-center text-xs text-muted-foreground lg:text-start flex flex-col sm:flex-row items-center justify-between gap-2 border-t pt-4">
           <span>{tCommon("appName")} — {tCommon("description")}</span>
           <span className="font-mono text-[11px] text-muted-foreground">
-            © {new Date().getFullYear()} Masar ERP v0.1.0
+            © {new Date().getFullYear()} {brandProductName(locale)} v{brand.version}
           </span>
         </div>
       </div>

@@ -22,6 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { brandFile } from "@/branding";
 
 export interface StockMovementItem {
   id: string;
@@ -292,7 +293,7 @@ export function MovementLedgerTable({
       totalCount={totalCount}
       pageCount={pageCount}
       searchPlaceholder="بحث في سندات وبيانات الحركات..."
-      exportFilename="masar_stock_movements_ledger"
+      exportFilename={brandFile("stock_movements_ledger")}
       exportData={exportData}
       filterSlot={filterSlot}
     />

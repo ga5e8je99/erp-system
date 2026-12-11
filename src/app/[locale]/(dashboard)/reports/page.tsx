@@ -21,9 +21,10 @@ import {
   Boxes,
 } from "lucide-react";
 import { Metadata } from "next";
+import { brandProductName } from "@/branding";
 
 export const metadata: Metadata = {
-  title: "مركز التقارير الشامل | Masar ERP",
+  title: "مركز التقارير الشامل",
 };
 
 interface ReportsHubProps {
@@ -226,7 +227,7 @@ export default async function ReportsHubPage({ params }: ReportsHubProps) {
         </h1>
         <p className="text-xs text-muted-foreground mt-1">
           {isArabic
-            ? "دليل شامل لجميع التقارير التشغيلية والمالية والمخزنية والإدارية لنظام مسار"
+            ? `دليل شامل لجميع التقارير التشغيلية والمالية والمخزنية والإدارية لنظام ${brandProductName("ar")}`
             : "Central gallery for operational, financial, inventory, and HR reporting"}
         </p>
       </div>

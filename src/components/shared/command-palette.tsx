@@ -273,7 +273,7 @@ export function CommandPalette({ permissions = [] }: CommandPaletteProps) {
               <CommandItem
                 onSelect={() => runCommand(() => router.push("/design-system" as unknown as "/dashboard"))}
               >
-                <Palette className="me-2 h-4 w-4 text-teal-600 dark:text-teal-400" />
+                <Palette className="me-2 h-4 w-4 text-primary" />
                 <span>{tNav("designSystem")}</span>
               </CommandItem>
             )}
@@ -292,7 +292,7 @@ export function CommandPalette({ permissions = [] }: CommandPaletteProps) {
               {resolvedTheme === "dark" ? (
                 <Sun className="me-2 h-4 w-4 text-amber-500" />
               ) : (
-                <Moon className="me-2 h-4 w-4 text-teal-500" />
+                <Moon className="me-2 h-4 w-4 text-primary" />
               )}
               <span>
                 {resolvedTheme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}

@@ -11,7 +11,7 @@ import { LeaveRequestsTable } from "@/features/hr/components/leave-requests-tabl
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("hr.leave");
   return {
-    title: `${t("title")} | Masar ERP`,
+    title: `${t("title")}`,
     description: t("description"),
   };
 }

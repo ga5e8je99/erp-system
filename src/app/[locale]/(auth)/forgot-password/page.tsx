@@ -1,11 +1,12 @@
 import React from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { BrandLogo } from "@/branding/brand-logo";
 import { Link } from "@/i18n/routing";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Building2, ArrowLeft, ArrowRight, Mail } from "lucide-react";
+import { ArrowLeft, ArrowRight, Mail } from "lucide-react";
 
 interface ForgotPasswordPageProps {
   params: Promise<{ locale: string }>;
@@ -24,7 +25,7 @@ export default async function ForgotPasswordPage({ params }: ForgotPasswordPageP
     <div className="flex min-h-screen flex-col items-center justify-center bg-muted/20 p-4 sm:p-6">
       <div className="mb-6 flex items-center gap-3">
         <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
-          <Building2 className="h-6 w-6" />
+          <BrandLogo size={24} variant="hero" locale={locale} />
         </div>
         <span className="text-xl font-bold tracking-tight">{tCommon("appName")}</span>
       </div>

@@ -8,7 +8,7 @@ import { GeneralLedgerReportView } from "@/features/accounting/components/genera
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("accounting.reports");
   return {
-    title: `${t("generalLedgerTitle")} | Masar ERP`,
+    title: `${t("generalLedgerTitle")}`,
   };
 }
 

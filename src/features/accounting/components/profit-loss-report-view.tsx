@@ -130,9 +130,9 @@ export function ProfitLossReportView({
         </Card>
 
         {/* Gross Profit Banner */}
-        <div className="flex justify-between items-center p-4 rounded-lg bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800 font-bold text-lg">
-          <span className="text-teal-900 dark:text-teal-100">{t("grossProfit")}:</span>
-          <span className="font-mono text-teal-700 dark:text-teal-300" dir="ltr">
+        <div className="flex justify-between items-center p-4 rounded-lg bg-primary/10 border border-primary/25 font-bold text-lg">
+          <span className="text-primary">{t("grossProfit")}:</span>
+          <span className="font-mono text-primary" dir="ltr">
             {formatCurrency(report.grossProfit)}
           </span>
         </div>

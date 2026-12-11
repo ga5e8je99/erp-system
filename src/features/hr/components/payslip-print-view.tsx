@@ -2,10 +2,13 @@
 
 import * as React from "react";
 import { useRouter } from "@/i18n/routing";
-import { Printer, ArrowRight, Building2 } from "lucide-react";
+import { useLocale } from "next-intl";
+import { Printer, ArrowRight } from "lucide-react";
 import { Prisma } from "@prisma/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { BrandLogo } from "@/branding/brand-logo";
+import { brandDocumentFallbacks } from "@/branding";
 import { formatSalary, maskSalary } from "../utils/mask-salary";
 
 interface PayslipPrintViewProps {
@@ -59,6 +62,7 @@ export function PayslipPrintView({
   canViewSalary,
 }: PayslipPrintViewProps) {
   const router = useRouter();
+  const locale = useLocale();
 
   const handlePrint = () => {
     window.print();
@@ -99,14 +103,14 @@ export function PayslipPrintView({
           <div>
             <div className="flex items-center gap-2">
               <div className="h-9 w-9 rounded-md bg-primary/10 flex items-center justify-center text-primary font-bold">
-                <Building2 className="h-5 w-5" />
+                <BrandLogo size={20} variant="hero" />
               </div>
               <div>
                 <h1 className="text-xl font-bold text-foreground">
-                  {companySettings?.name || "نظام مسار لإدارة الموارد (Masar ERP)"}
+                  {companySettings?.name || brandDocumentFallbacks(locale).companyName}
                 </h1>
                 <p className="text-xs text-muted-foreground">
-                  {companySettings?.address || "جمهورية مصر العربية"}
+                  {companySettings?.address || brandDocumentFallbacks(locale).address}
                   {companySettings?.phone ? ` | هاتف: ${companySettings.phone}` : ""}
                 </p>
               </div>

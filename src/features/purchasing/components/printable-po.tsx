@@ -3,7 +3,9 @@
 import * as React from "react";
 import { Printer, ArrowRight } from "lucide-react";
 import { useRouter } from "@/i18n/routing";
+import { useLocale } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { brandCompanyName, brandDocumentFallbacks, brandNumberLocale } from "@/branding";
 import type { PurchaseOrderPayload } from "../types";
 
 interface PrintablePoProps {
@@ -12,6 +14,8 @@ interface PrintablePoProps {
 
 export function PrintablePO({ order }: PrintablePoProps) {
   const router = useRouter();
+  const locale = useLocale();
+  const doc = brandDocumentFallbacks(locale);
 
   const handlePrint = () => {
     window.print();
@@ -46,15 +50,15 @@ export function PrintablePO({ order }: PrintablePoProps) {
         <div className="flex justify-between items-start border-b pb-6">
           <div>
             <h1 className="text-2xl font-bold text-primary">
-              شركة مسار للتجارة والتوزيع
+              {brandCompanyName(locale)}
             </h1>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Masar Trading & Distribution Co.
+              {doc.companyName}
             </p>
             <div className="text-xs text-muted-foreground mt-2 space-y-0.5 font-mono">
-              <p>الرقم الضريبي: 310123456700003</p>
-              <p>الرياض - المملكة العربية السعودية</p>
-              <p>هاتف: +966 11 000 0000</p>
+              <p>الرقم الضريبي: {doc.taxNumber}</p>
+              <p>{doc.address}</p>
+              <p>هاتف: {doc.phone}</p>
             </div>
           </div>
 
@@ -66,11 +70,11 @@ export function PrintablePO({ order }: PrintablePoProps) {
               {order.poNumber}
             </div>
             <div className="text-xs text-muted-foreground mt-1 space-y-0.5 font-mono">
-              <p>تاريخ الأمر: {new Date(order.issueDate).toLocaleDateString("ar-SA")}</p>
+              <p>تاريخ الأمر: {new Date(order.issueDate).toLocaleDateString(brandNumberLocale(locale))}</p>
               {order.expectedDate && (
                 <p>
                   تاريخ التوريد المتوقع:{" "}
-                  {new Date(order.expectedDate).toLocaleDateString("ar-SA")}
+                  {new Date(order.expectedDate).toLocaleDateString(brandNumberLocale(locale))}
                 </p>
               )}
             </div>

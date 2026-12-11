@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CurrencyInput } from "@/components/shared/currency-input";
 import { formatMoney, type CurrencyCode } from "@/lib/money";
+import { brand } from "@/branding";
 
 export interface LineItem {
   id: string;
@@ -36,12 +37,12 @@ export interface LineItemsEditorProps {
 export function LineItemsEditor({
   items,
   onChange,
-  currency = "ر.س",
+  currency = brand.locale.currencySymbol.ar,
   readOnly = false,
 }: LineItemsEditorProps) {
   const t = useTranslations("lineItems");
 
-  const resolvedCurrency = (currency === "ر.س" ? "SAR" : currency) as CurrencyCode;
+  const resolvedCurrency = (currency === brand.locale.currencySymbol.ar ? brand.locale.currency : currency) as CurrencyCode;
 
   // Calculate line item totals
   const computeLineTotal = (item: LineItem) => {

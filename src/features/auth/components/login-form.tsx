@@ -13,10 +13,11 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Link } from "@/i18n/routing";
 import { AlertCircle, Loader2, KeyRound, Eye, EyeOff } from "lucide-react";
+import { brandDemoCredentials } from "@/branding";
 
 // Public demo account: read-only "Viewer" role, password is public by design.
-const DEMO_EMAIL = "demo@masar.local";
-const DEMO_PASSWORD = "MasarDemo2026";
+// Credentials come from src/branding/brand.config.ts (demo.demoEmail / demo.demoPassword).
+const { email: DEMO_EMAIL, password: DEMO_PASSWORD } = brandDemoCredentials();
 
 export function LoginForm({ locale }: { locale: string }) {
   const t = useTranslations("auth");

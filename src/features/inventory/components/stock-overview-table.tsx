@@ -24,6 +24,7 @@ import {
 import { StockOverviewItem } from "../types";
 import { StockAdjustmentDialog } from "./stock-adjustment-dialog";
 import { StockTransferDialog } from "./stock-transfer-dialog";
+import { brandFile } from "@/branding";
 
 interface StockOverviewTableProps {
   data: StockOverviewItem[];
@@ -269,7 +270,7 @@ export function StockOverviewTable({
         totalCount={totalCount}
         pageCount={pageCount}
         searchPlaceholder="بحث في أرصدة الأصناف..."
-        exportFilename="masar_stock_overview"
+        exportFilename={brandFile("stock_overview")}
         exportData={exportData}
         filterSlot={filterSlot}
       />

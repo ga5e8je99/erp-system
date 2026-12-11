@@ -140,17 +140,17 @@ export function KpiCardsGrid({ kpis, permissions, locale }: KpiCardsGridProps) {
 
       {/* 5. Cash & Bank Balance */}
       {hasPerm("accounting.account.view") && (
-        <Card className="transition-all hover:shadow-xs border-s-4 border-s-teal-600">
+        <Card className="transition-all hover:shadow-xs border-s-4 border-s-primary">
           <CardHeader className="flex flex-row items-center justify-between pb-1 pt-3 px-4">
             <CardTitle className="text-xs font-medium text-muted-foreground">
               {isArabic ? "الرصيد النقدي والبنكي" : "Cash & Bank"}
             </CardTitle>
-            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-teal-600/10 text-teal-600">
+            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary/10 text-primary">
               <Wallet className="h-3.5 w-3.5" />
             </div>
           </CardHeader>
           <CardContent className="px-4 pb-3">
-            <div className="text-xl font-bold font-mono tracking-tight text-teal-700 dark:text-teal-400">
+            <div className="text-xl font-bold font-mono tracking-tight text-primary">
               {formatCurrency(kpis.cashAndBankBalance)}
             </div>
             <div className="mt-1 text-[11px] text-muted-foreground">

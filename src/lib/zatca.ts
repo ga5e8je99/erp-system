@@ -1,4 +1,5 @@
 import QRCode from "qrcode";
+import { brand } from "@/branding";
 
 /**
  * Standard ZATCA (Saudi Zakat, Tax and Customs Authority) E-Invoicing Phase 1/2 TLV encoder.
@@ -31,7 +32,7 @@ export function generateZatcaTLV(
   }
 
   const parts = [
-    toTLV(1, sellerName || "شركة مسار للتجارة والتوزيع ذ.م.م"),
+    toTLV(1, sellerName || brand.company.name.ar),
     toTLV(2, vatNumber || "300098765400003"),
     toTLV(3, dateStr),
     toTLV(4, totalStr),

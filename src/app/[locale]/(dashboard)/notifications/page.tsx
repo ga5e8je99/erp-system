@@ -5,7 +5,7 @@ import { NotificationsPageView } from "@/features/notifications/components/notif
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "الإشعارات والتنبيهات | Masar ERP",
+  title: "الإشعارات والتنبيهات",
 };
 
 interface NotificationsPageProps {

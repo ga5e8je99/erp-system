@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { usePathname, Link } from "@/i18n/routing";
+import { BrandLogo } from "@/branding/brand-logo";
 import { useTranslations } from "next-intl";
 import {
   LayoutDashboard,
@@ -13,7 +14,6 @@ import {
   Truck,
   BookOpen,
   Briefcase,
-  Layers,
   ChevronRight,
   BarChart3,
   Settings,
@@ -326,7 +326,7 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
           className="flex items-center gap-2.5 transition-opacity hover:opacity-90"
         >
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
-            <Layers className="h-4 w-4" />
+            <BrandLogo size={16} />
           </div>
           <div className="flex flex-col truncate group-data-[collapsible=icon]:hidden">
             <span className="text-sm font-bold tracking-tight text-sidebar-foreground">

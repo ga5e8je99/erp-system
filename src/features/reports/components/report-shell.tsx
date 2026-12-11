@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
+import { brandNumberLocale, brandProductName } from "@/branding";
 
 interface ReportShellProps {
   title: string;
@@ -198,8 +199,8 @@ export function ReportShell({
             <p className="text-xs text-gray-500">{description}</p>
           </div>
           <div className="text-end text-xs text-gray-500">
-            <div>نظام مسار لإدارة الموارد (Masar ERP)</div>
-            <div>تاريخ الاستخراج: {new Date().toLocaleDateString(locale === "ar" ? "ar-SA" : "en-US")}</div>
+            <div>{brandProductName(locale)}</div>
+            <div>تاريخ الاستخراج: {new Date().toLocaleDateString(brandNumberLocale(locale))}</div>
             {from && to && (
               <div>الفترة: {from} إلى {to}</div>
             )}

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { logger } from "@/lib/logger";
+import { brand, brandProductName } from "@/branding";
 
 const envSchema = z
   .object({
@@ -97,7 +98,7 @@ function parseEnv(): Env {
     process.env.PRISMA_DATABASE_URL ||
     process.env.POSTGRES_PRISMA_URL ||
     process.env.POSTGRES_URL ||
-    "postgresql://postgres:postgres@localhost:5432/masar_erp?schema=public";
+    `postgresql://postgres:postgres@localhost:5432/${brand.slug}_erp?schema=public`;
 
   // If deployed to Vercel at runtime, notify if localhost database is detected
   if (
@@ -106,7 +107,7 @@ function parseEnv(): Env {
     (rawDatabaseUrl.includes("localhost") || rawDatabaseUrl.includes("127.0.0.1"))
   ) {
     logger.warn(
-      "[Masar ERP] VERCEL DEPLOYMENT WARNING: DATABASE_URL is set to localhost. Database queries will fail until a cloud PostgreSQL URL is configured."
+      `[${brandProductName("en")}] VERCEL DEPLOYMENT WARNING: DATABASE_URL is set to localhost. Database queries will fail until a cloud PostgreSQL URL is configured.`
     );
   }
 
@@ -118,7 +119,7 @@ function parseEnv(): Env {
       process.env.AUTH_SECRET ||
       process.env.NEXTAUTH_SECRET ||
       (isBuildOrTest || process.env.NODE_ENV !== "production"
-        ? "masar-erp-local-development-secret-only"
+        ? `${brand.slug}-erp-local-development-secret-only`
         : ""),
     AUTH_TRUST_HOST:
       typeof process.env.AUTH_TRUST_HOST === "boolean"
@@ -129,7 +130,7 @@ function parseEnv(): Env {
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL || fallbackAppUrl,
     CRON_SECRET:
       process.env.CRON_SECRET ||
-      (isBuildOrTest || process.env.NODE_ENV !== "production" ? "masar-erp-local-cron-secret" : ""),
+      (isBuildOrTest || process.env.NODE_ENV !== "production" ? `${brand.slug}-erp-local-cron-secret` : ""),
     BLOB_READ_WRITE_TOKEN: process.env.BLOB_READ_WRITE_TOKEN,
     NODE_ENV: (process.env.NODE_ENV as "development" | "production" | "test") || "development",
     ADMIN_INITIAL_PASSWORD: process.env.ADMIN_INITIAL_PASSWORD,
@@ -140,7 +141,7 @@ function parseEnv(): Env {
 
   if (!parsed.success) {
     const issues = parsed.error.issues.map((i) => `  ⚠️ ${i.path.join(".")}: ${i.message}`).join("\n");
-    logger.warn({ issues }, "[Masar ERP] ENVIRONMENT VARIABLES WARNING: Some variables are missing or use default fallback values");
+    logger.warn({ issues }, `[${brandProductName("en")}] ENVIRONMENT VARIABLES WARNING: Some variables are missing or use default fallback values`);
 
     if (!isBuildOrTest && process.env.NODE_ENV === "production") {
       throw new Error(`Startup failed due to invalid environment variables:\n${issues}`);

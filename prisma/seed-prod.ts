@@ -1,10 +1,11 @@
 import { PrismaClient, AccountType } from "@prisma/client";
 import bcryptjs from "bcryptjs";
+import { brand } from "../src/branding/brand.config";
 
 const prisma = new PrismaClient();
 
 export async function seedProductionEssentials() {
-  console.log("🌱 Starting Masar ERP production essentials database seeding...");
+  console.log(`🌱 Starting ${brand.name.en} production essentials database seeding...`);
 
   // ----------------------------------------------------
   // 1. Permissions List
@@ -230,7 +231,7 @@ export async function seedProductionEssentials() {
   // ----------------------------------------------------
   console.log("Checking Admin user...");
   const existingAdmin = await prisma.user.findUnique({
-    where: { email: "admin@masar.local" },
+    where: { email: brand.demo.adminEmail },
   });
 
   if (!existingAdmin) {
@@ -248,7 +249,7 @@ export async function seedProductionEssentials() {
     const adminUser = await prisma.user.create({
       data: {
         name: "مدير النظام (Admin)",
-        email: "admin@masar.local",
+        email: brand.demo.adminEmail,
         passwordHash,
         roleId: roleEntities["Admin"].id,
         locale: "ar",
@@ -274,14 +275,20 @@ export async function seedProductionEssentials() {
   if (!existingSettings) {
     await prisma.companySettings.create({
       data: {
-        name: "شركة مسار للتجارة والتوزيع ذ.م.م",
-        taxNumber: "300123456789",
-        phone: "+20 2 2345 6789",
-        email: "info@masar-erp.local",
-        address: "المنطقة الصناعية، القاهرة، مصر",
-        currency: "EGP",
-        defaultTaxRate: 14.0,
-        fiscalYearStart: 1,
+        name: brand.company.name.ar,
+        taxNumber: brand.company.taxNumber,
+        commercialRegister: brand.company.commercialRegister,
+        website: brand.company.website,
+        phone: brand.company.phone,
+        email: brand.company.email,
+        address: brand.company.address.ar,
+        logoUrl: brand.company.logoUrl,
+        currency: brand.locale.currency,
+        currencySymbol: brand.locale.currencySymbol.ar,
+        decimalPlaces: brand.locale.decimalPlaces,
+        useArabicIndicDigits: brand.locale.useArabicIndicDigits,
+        defaultTaxRate: brand.locale.defaultTaxRate,
+        fiscalYearStart: brand.locale.fiscalYearStart,
         invoicePrefix: "INV",
         orderPrefix: "SO",
         poPrefix: "PO",
@@ -316,17 +323,19 @@ export async function seedProductionEssentials() {
   // ----------------------------------------------------
   // 6. Main Warehouse
   // ----------------------------------------------------
-  console.log("Creating default warehouse...");
-  await prisma.warehouse.upsert({
-    where: { code: "WH-MAIN" },
-    update: { isDefault: true },
-    create: {
-      name: "المخزن الرئيسي (Central Warehouse)",
-      code: "WH-MAIN",
-      address: "مستودع أ - المنطقة اللوجستية المركزية",
-      isDefault: true,
-    },
-  });
+  console.log("Creating branches (warehouses)...");
+  for (const branch of brand.company.branches) {
+    await prisma.warehouse.upsert({
+      where: { code: branch.code },
+      update: { isDefault: Boolean(branch.isDefault) },
+      create: {
+        name: branch.name.ar,
+        code: branch.code,
+        address: branch.address.ar,
+        isDefault: Boolean(branch.isDefault),
+      },
+    });
+  }
 
   // ----------------------------------------------------
   // 7. Chart of Accounts (COA)

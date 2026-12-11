@@ -208,7 +208,7 @@ export function WarehousesTable({ warehouses }: WarehousesTableProps) {
                   </TableCell>
                   <TableCell>
                     {w.isDefault ? (
-                      <Badge variant="outline" className="border-teal-500/40 text-teal-600 bg-teal-50/50 gap-1 text-[11px]">
+                      <Badge variant="outline" className="border-primary/25 text-primary bg-primary/10 gap-1 text-[11px]">
                         <CheckCircle2 className="h-3 w-3" />
                         {t("defaultBadge")}
                       </Badge>

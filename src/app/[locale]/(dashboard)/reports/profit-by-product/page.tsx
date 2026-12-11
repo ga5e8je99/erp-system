@@ -5,7 +5,7 @@ import { ProfitByProductView } from "@/features/reports/components/profit-by-pro
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "تقرير ربحية المنتجات | Masar ERP",
+  title: "تقرير ربحية المنتجات",
 };
 
 interface PageProps {

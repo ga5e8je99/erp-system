@@ -17,7 +17,7 @@ import { PageHeader } from "@/components/shared/page-header";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("accounting.reports");
   return {
-    title: `${t("hubTitle")} | Masar ERP`,
+    title: `${t("hubTitle")}`,
     description: t("hubDesc"),
   };
 }
@@ -46,7 +46,7 @@ export default async function AccountingReportsHubPage() {
       description: t("profitLossDesc"),
       href: "/accounting/reports/profit-loss",
       icon: TrendingUp,
-      color: "text-teal-600 bg-teal-50 dark:bg-teal-950/40 dark:text-teal-300",
+      color: "text-primary bg-primary/10",
     },
     {
       title: t("balanceSheetTitle"),

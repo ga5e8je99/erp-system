@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { id } = await params;
   const entry = await getJournalEntryById(id);
   return {
-    title: entry ? `${entry.entryNumber} | Masar ERP` : "Journal Entry | Masar ERP",
+    title: entry ? `${entry.entryNumber}` : "Journal Entry",
   };
 }
 

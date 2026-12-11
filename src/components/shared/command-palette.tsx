@@ -23,6 +23,7 @@ import {
   ArrowDownLeft,
   Layers,
   Receipt,
+  Target,
 } from "lucide-react";
 import {
   CommandDialog,
@@ -133,6 +134,31 @@ export function CommandPalette({ permissions = [] }: CommandPaletteProps) {
                 >
                   <Package className="me-2 h-4 w-4 text-primary" />
                   <span>{tNav("stock")}</span>
+                </CommandItem>
+              </>
+            )}
+
+            {(hasPerm("crm.opportunity.view") || hasPerm("crm.lead.view")) && (
+              <>
+                <CommandItem
+                  onSelect={() => runCommand(() => router.push("/crm"))}
+                >
+                  <Target className="me-2 h-4 w-4 text-muted-foreground" />
+                  <span>{tNav("pipeline")}</span>
+                </CommandItem>
+                <CommandItem
+                  onSelect={() => runCommand(() => router.push("/crm/leads"))}
+                >
+                  <Users className="me-2 h-4 w-4 text-muted-foreground" />
+                  <span>{tNav("leads")}</span>
+                </CommandItem>
+                <CommandItem
+                  onSelect={() =>
+                    runCommand(() => router.push("/crm/opportunities"))
+                  }
+                >
+                  <Target className="me-2 h-4 w-4 text-muted-foreground" />
+                  <span>{tNav("opportunities")}</span>
                 </CommandItem>
               </>
             )}

@@ -52,6 +52,9 @@ export type SalesLineItemInput = z.infer<typeof salesLineItemSchema>;
 export const salesQuotationSchema = z.object({
   id: z.string().optional(),
   customerId: z.string().min(1, "يرجى تحديد العميل / Customer is required"),
+  // Set when the quote is raised from a CRM opportunity, so the deal, the quote
+  // and the sales order it converts into stay one chain.
+  opportunityId: z.string().optional(),
   issueDate: z.string().min(1, "تاريخ الإصدار مطلوب / Issue date is required"),
   expiryDate: z.string().optional(),
   notes: z.string().trim().optional(),

@@ -48,6 +48,45 @@ enum SalesReturnStatus {
   COMPLETED
 }
 
+// ------------------------------------------------------
+// CRM
+// ------------------------------------------------------
+
+enum CrmLeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  CONVERTED
+  DISQUALIFIED
+}
+
+enum CrmLeadSource {
+  WEBSITE
+  REFERRAL
+  COLD_CALL
+  EXHIBITION
+  SOCIAL
+  PARTNER
+  OTHER
+}
+
+enum CrmOpportunityStage {
+  QUALIFICATION
+  PROPOSAL
+  NEGOTIATION
+  WON
+  LOST
+}
+
+enum CrmActivityType {
+  NOTE
+  CALL
+  MEETING
+  STAGE_CHANGE
+  CONVERSION
+  QUOTE
+}
+
 enum PurchaseOrderStatus {
   DRAFT
   SENT
@@ -135,25 +174,28 @@ enum NotificationType {
 // ------------------------------------------------------
 
 model User {
-  id           String     @id @default(cuid())
-  name         String
-  email        String     @unique
-  passwordHash String
-  locale       String     @default("ar")
-  isActive     Boolean    @default(true)
-  roleId       String
-  lastLoginAt  DateTime?
+  id                String    @id @default(cuid())
+  name              String
+  email             String    @unique
+  passwordHash      String
+  locale            String    @default("ar")
+  isActive          Boolean   @default(true)
+  roleId            String
+  lastLoginAt       DateTime?
   // Bumped whenever the password changes; a session whose token carries an
   // older value is treated as stale and revoked on the next refresh.
   passwordChangedAt DateTime?
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
-  deletedAt    DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  deletedAt         DateTime?
 
-  role         Role       @relation(fields: [roleId], references: [id], onDelete: Restrict)
-  auditLogs    AuditLog[]
-  employee     Employee?
-  notifications Notification[]
+  role             Role             @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  auditLogs        AuditLog[]
+  employee         Employee?
+  notifications    Notification[]
+  crmLeads         CrmLead[]
+  crmOpportunities CrmOpportunity[]
+  crmActivities    CrmActivity[]
 
   @@index([email])
   @@index([roleId])
@@ -162,38 +204,38 @@ model User {
 }
 
 model Role {
-  id          String           @id @default(cuid())
-  name        String           @unique
+  id          String   @id @default(cuid())
+  name        String   @unique
   description String?
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   users       User[]
   permissions RolePermission[]
 }
 
 model Permission {
-  id          String           @id @default(cuid())
-  key         String           @unique
+  id          String   @id @default(cuid())
+  key         String   @unique
   module      String?
   description String?
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
-  roles       RolePermission[]
+  roles RolePermission[]
 
   @@index([key])
   @@index([module])
 }
 
 model RolePermission {
-  id           String     @id @default(cuid())
+  id           String   @id @default(cuid())
   roleId       String
   permissionId String
-  createdAt    DateTime   @default(now())
+  createdAt    DateTime @default(now())
 
-  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
-  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
 
   @@unique([roleId, permissionId])
   @@index([roleId])
@@ -212,7 +254,7 @@ model AuditLog {
   userAgent String?
   createdAt DateTime @default(now())
 
-  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([userId])
   @@index([entity, entityId])
@@ -232,65 +274,65 @@ model RateLimit {
 }
 
 model CompanySettings {
-  id              String   @id @default(cuid())
-  name            String
-  taxNumber       String?
-  address         String?
-  phone           String?
-  email           String?
-  logoUrl         String?
-  currency        String   @default("EGP")
-  defaultTaxRate  Decimal  @default(14.00) @db.Decimal(5, 2)
-  fiscalYearStart Int      @default(1)
-  invoicePrefix   String   @default("INV")
-  orderPrefix     String   @default("SO")
-  poPrefix        String   @default("PO")
-  receiptPrefix   String   @default("GR")
-  returnPrefix    String   @default("RTN")
-  paymentPrefix   String   @default("PAY")
-  journalPrefix   String   @default("JRN")
-  expensePrefix      String   @default("EXP")
-  quotationPrefix    String   @default("QUO")
-  purchaseInvoicePrefix String @default("PINV")
-  purchaseReturnPrefix  String @default("PRTN")
-  commercialRegister   String?
-  website              String?
-  currencySymbol       String   @default("ج.م")
-  decimalPlaces        Int      @default(2)
-  useArabicIndicDigits Boolean  @default(false)
-  costingMethod        String   @default("WAC")
-  creditLimitBehavior  String   @default("STRICT_BLOCK")
-  overtimeMultiplier   Decimal  @default(1.50) @db.Decimal(5, 2)
-  allowNegativeStock   Boolean  @default(false)
-  blockOnCreditLimit   Boolean  @default(false)
+  id                    String  @id @default(cuid())
+  name                  String
+  taxNumber             String?
+  address               String?
+  phone                 String?
+  email                 String?
+  logoUrl               String?
+  currency              String  @default("EGP")
+  defaultTaxRate        Decimal @default(14.00) @db.Decimal(5, 2)
+  fiscalYearStart       Int     @default(1)
+  invoicePrefix         String  @default("INV")
+  orderPrefix           String  @default("SO")
+  poPrefix              String  @default("PO")
+  receiptPrefix         String  @default("GR")
+  returnPrefix          String  @default("RTN")
+  paymentPrefix         String  @default("PAY")
+  journalPrefix         String  @default("JRN")
+  expensePrefix         String  @default("EXP")
+  quotationPrefix       String  @default("QUO")
+  purchaseInvoicePrefix String  @default("PINV")
+  purchaseReturnPrefix  String  @default("PRTN")
+  commercialRegister    String?
+  website               String?
+  currencySymbol        String  @default("ج.م")
+  decimalPlaces         Int     @default(2)
+  useArabicIndicDigits  Boolean @default(false)
+  costingMethod         String  @default("WAC")
+  creditLimitBehavior   String  @default("STRICT_BLOCK")
+  overtimeMultiplier    Decimal @default(1.50) @db.Decimal(5, 2)
+  allowNegativeStock    Boolean @default(false)
+  blockOnCreditLimit    Boolean @default(false)
 
   // Default Account Mappings for Posting
-  arAccountId        String?
-  apAccountId        String?
-  salesAccountId     String?
-  cogsAccountId      String?
-  inventoryAccountId String?
-  taxAccountId       String?
-  cashAccountId      String?
-  bankAccountId      String?
+  arAccountId            String?
+  apAccountId            String?
+  salesAccountId         String?
+  cogsAccountId          String?
+  inventoryAccountId     String?
+  taxAccountId           String?
+  cashAccountId          String?
+  bankAccountId          String?
   salaryExpenseAccountId String?
   salaryPayableAccountId String?
-  absenceDeductionRate   Decimal  @default(1.0) @db.Decimal(5, 2)
-  lateDeductionRate      Decimal  @default(0.25) @db.Decimal(5, 2)
+  absenceDeductionRate   Decimal @default(1.0) @db.Decimal(5, 2)
+  lateDeductionRate      Decimal @default(0.25) @db.Decimal(5, 2)
 
-  arAccount          Account? @relation("ArAccount", fields: [arAccountId], references: [id], onDelete: SetNull)
-  apAccount          Account? @relation("ApAccount", fields: [apAccountId], references: [id], onDelete: SetNull)
-  salesAccount       Account? @relation("SalesAccount", fields: [salesAccountId], references: [id], onDelete: SetNull)
-  cogsAccount        Account? @relation("CogsAccount", fields: [cogsAccountId], references: [id], onDelete: SetNull)
-  inventoryAccount   Account? @relation("InventoryAccount", fields: [inventoryAccountId], references: [id], onDelete: SetNull)
-  taxAccount         Account? @relation("TaxAccount", fields: [taxAccountId], references: [id], onDelete: SetNull)
-  cashAccount        Account? @relation("CashAccount", fields: [cashAccountId], references: [id], onDelete: SetNull)
-  bankAccount        Account? @relation("BankAccount", fields: [bankAccountId], references: [id], onDelete: SetNull)
+  arAccount            Account? @relation("ArAccount", fields: [arAccountId], references: [id], onDelete: SetNull)
+  apAccount            Account? @relation("ApAccount", fields: [apAccountId], references: [id], onDelete: SetNull)
+  salesAccount         Account? @relation("SalesAccount", fields: [salesAccountId], references: [id], onDelete: SetNull)
+  cogsAccount          Account? @relation("CogsAccount", fields: [cogsAccountId], references: [id], onDelete: SetNull)
+  inventoryAccount     Account? @relation("InventoryAccount", fields: [inventoryAccountId], references: [id], onDelete: SetNull)
+  taxAccount           Account? @relation("TaxAccount", fields: [taxAccountId], references: [id], onDelete: SetNull)
+  cashAccount          Account? @relation("CashAccount", fields: [cashAccountId], references: [id], onDelete: SetNull)
+  bankAccount          Account? @relation("BankAccount", fields: [bankAccountId], references: [id], onDelete: SetNull)
   salaryExpenseAccount Account? @relation("SalaryExpenseAccount", fields: [salaryExpenseAccountId], references: [id], onDelete: SetNull)
   salaryPayableAccount Account? @relation("SalaryPayableAccount", fields: [salaryPayableAccountId], references: [id], onDelete: SetNull)
 
-  createdAt          DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model DocumentSequence {
@@ -312,61 +354,61 @@ model DocumentSequence {
 // ------------------------------------------------------
 
 model Category {
-  id          String     @id @default(cuid())
+  id          String    @id @default(cuid())
   name        String
   description String?
   parentId    String?
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
   deletedAt   DateTime?
 
-  parent      Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: Restrict)
-  children    Category[] @relation("CategoryHierarchy")
-  products    Product[]
+  parent   Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: Restrict)
+  children Category[] @relation("CategoryHierarchy")
+  products Product[]
 
   @@index([parentId])
   @@index([deletedAt])
 }
 
 model Unit {
-  id        String    @id @default(cuid())
+  id        String   @id @default(cuid())
   name      String
   symbol    String
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  products  Product[]
+  products Product[]
 }
 
 model Product {
-  id             String                @id @default(cuid())
-  sku            String                @unique
-  barcode        String?               @unique
-  name           String
-  description    String?
-  categoryId     String?
-  unitId         String
-  costPrice      Decimal               @default(0.00) @db.Decimal(15, 2)
-  salePrice      Decimal               @default(0.00) @db.Decimal(15, 2)
-  taxRate        Decimal               @default(14.00) @db.Decimal(5, 2)
-  reorderLevel   Int                   @default(10)
-  isActive       Boolean               @default(true)
-  trackStock     Boolean               @default(true)
-  createdAt      DateTime              @default(now())
-  updatedAt      DateTime              @updatedAt
-  deletedAt      DateTime?
+  id           String    @id @default(cuid())
+  sku          String    @unique
+  barcode      String?   @unique
+  name         String
+  description  String?
+  categoryId   String?
+  unitId       String
+  costPrice    Decimal   @default(0.00) @db.Decimal(15, 2)
+  salePrice    Decimal   @default(0.00) @db.Decimal(15, 2)
+  taxRate      Decimal   @default(14.00) @db.Decimal(5, 2)
+  reorderLevel Int       @default(10)
+  isActive     Boolean   @default(true)
+  trackStock   Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  deletedAt    DateTime?
 
-  category       Category?             @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  unit           Unit                  @relation(fields: [unitId], references: [id], onDelete: Restrict)
-  stockLevels    StockLevel[]
-  movements      StockMovement[]
-  quotationItems SalesQuotationItem[]
-  orderItems     SalesOrderItem[]
-  invoiceItems   SalesInvoiceItem[]
-  returnItems    SalesReturnItem[]
-  poItems        PurchaseOrderItem[]
-  receiptItems   GoodsReceiptItem[]
-  piItems        PurchaseInvoiceItem[]
+  category            Category?             @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  unit                Unit                  @relation(fields: [unitId], references: [id], onDelete: Restrict)
+  stockLevels         StockLevel[]
+  movements           StockMovement[]
+  quotationItems      SalesQuotationItem[]
+  orderItems          SalesOrderItem[]
+  invoiceItems        SalesInvoiceItem[]
+  returnItems         SalesReturnItem[]
+  poItems             PurchaseOrderItem[]
+  receiptItems        GoodsReceiptItem[]
+  piItems             PurchaseInvoiceItem[]
   purchaseReturnItems PurchaseReturnItem[]
 
   @@index([sku])
@@ -380,18 +422,18 @@ model Product {
 }
 
 model Warehouse {
-  id             String          @id @default(cuid())
-  name           String
-  code           String          @unique
-  address        String?
-  isDefault      Boolean         @default(false)
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
-  deletedAt      DateTime?
+  id        String    @id @default(cuid())
+  name      String
+  code      String    @unique
+  address   String?
+  isDefault Boolean   @default(false)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
 
-  stockLevels    StockLevel[]
-  movements      StockMovement[]
-  goodsReceipts  GoodsReceipt[]
+  stockLevels     StockLevel[]
+  movements       StockMovement[]
+  goodsReceipts   GoodsReceipt[]
   purchaseReturns PurchaseReturn[]
 
   @@index([code])
@@ -399,15 +441,15 @@ model Warehouse {
 }
 
 model StockLevel {
-  id          String    @id @default(cuid())
+  id          String   @id @default(cuid())
   productId   String
   warehouseId String
-  quantity    Decimal   @default(0.00) @db.Decimal(15, 2)
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  quantity    Decimal  @default(0.00) @db.Decimal(15, 2)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
-  product     Product   @relation(fields: [productId], references: [id], onDelete: Restrict)
-  warehouse   Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  product   Product   @relation(fields: [productId], references: [id], onDelete: Restrict)
+  warehouse Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
 
   @@unique([productId, warehouseId])
   @@index([productId])
@@ -427,8 +469,8 @@ model StockMovement {
   createdAt     DateTime          @default(now())
   updatedAt     DateTime          @updatedAt
 
-  product       Product           @relation(fields: [productId], references: [id], onDelete: Restrict)
-  warehouse     Warehouse         @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  product   Product   @relation(fields: [productId], references: [id], onDelete: Restrict)
+  warehouse Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
 
   @@index([productId])
   @@index([warehouseId])
@@ -445,24 +487,27 @@ model StockMovement {
 // ------------------------------------------------------
 
 model Customer {
-  id          String            @id @default(cuid())
-  code        String            @unique
+  id          String    @id @default(cuid())
+  code        String    @unique
   name        String
   phone       String?
   email       String?
   address     String?
   taxNumber   String?
-  creditLimit Decimal           @default(0.00) @db.Decimal(15, 2)
-  balance     Decimal           @default(0.00) @db.Decimal(15, 2)
-  createdAt   DateTime          @default(now())
-  updatedAt   DateTime          @updatedAt
+  creditLimit Decimal   @default(0.00) @db.Decimal(15, 2)
+  balance     Decimal   @default(0.00) @db.Decimal(15, 2)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
   deletedAt   DateTime?
 
-  quotations  SalesQuotation[]
-  orders      SalesOrder[]
-  invoices    SalesInvoice[]
-  payments    CustomerPayment[]
-  returns     SalesReturn[]
+  quotations        SalesQuotation[]
+  orders            SalesOrder[]
+  invoices          SalesInvoice[]
+  payments          CustomerPayment[]
+  returns           SalesReturn[]
+  contacts          CrmContact[]
+  opportunities     CrmOpportunity[]
+  convertedFromLead CrmLead?          @relation("CrmLeadConvertedCustomer")
 
   @@index([code])
   @@index([name])
@@ -483,32 +528,35 @@ model SalesQuotation {
   createdAt       DateTime             @default(now())
   updatedAt       DateTime             @updatedAt
 
-  customer        Customer             @relation(fields: [customerId], references: [id], onDelete: Restrict)
-  items           SalesQuotationItem[]
-  orders          SalesOrder[]
+  opportunityId String?
+  customer      Customer             @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  opportunity   CrmOpportunity?      @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
+  items         SalesQuotationItem[]
+  orders        SalesOrder[]
 
   @@index([quotationNumber])
   @@index([customerId])
   @@index([status])
   @@index([issueDate])
   @@index([status, issueDate])
+  @@index([opportunityId])
 }
 
 model SalesQuotationItem {
-  id          String         @id @default(cuid())
+  id          String   @id @default(cuid())
   quotationId String
   productId   String
-  quantity    Decimal        @db.Decimal(15, 2)
-  unitPrice   Decimal        @db.Decimal(15, 2)
-  discount    Decimal        @default(0.00) @db.Decimal(15, 2)
-  taxRate     Decimal        @default(14.00) @db.Decimal(5, 2)
-  taxAmount   Decimal        @default(0.00) @db.Decimal(15, 2)
-  total       Decimal        @db.Decimal(15, 2)
-  createdAt   DateTime       @default(now())
-  updatedAt   DateTime       @updatedAt
+  quantity    Decimal  @db.Decimal(15, 2)
+  unitPrice   Decimal  @db.Decimal(15, 2)
+  discount    Decimal  @default(0.00) @db.Decimal(15, 2)
+  taxRate     Decimal  @default(14.00) @db.Decimal(5, 2)
+  taxAmount   Decimal  @default(0.00) @db.Decimal(15, 2)
+  total       Decimal  @db.Decimal(15, 2)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
-  quotation   SalesQuotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
-  product     Product        @relation(fields: [productId], references: [id], onDelete: Restrict)
+  quotation SalesQuotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  product   Product        @relation(fields: [productId], references: [id], onDelete: Restrict)
 
   @@index([quotationId])
   @@index([productId])
@@ -528,10 +576,10 @@ model SalesOrder {
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
 
-  customer    Customer         @relation(fields: [customerId], references: [id], onDelete: Restrict)
-  quotation   SalesQuotation?  @relation(fields: [quotationId], references: [id], onDelete: SetNull)
-  items       SalesOrderItem[]
-  invoices    SalesInvoice[]
+  customer  Customer         @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  quotation SalesQuotation?  @relation(fields: [quotationId], references: [id], onDelete: SetNull)
+  items     SalesOrderItem[]
+  invoices  SalesInvoice[]
 
   @@index([orderNumber])
   @@index([customerId])
@@ -541,20 +589,20 @@ model SalesOrder {
 }
 
 model SalesOrderItem {
-  id        String     @id @default(cuid())
+  id        String   @id @default(cuid())
   orderId   String
   productId String
-  quantity  Decimal    @db.Decimal(15, 2)
-  unitPrice Decimal    @db.Decimal(15, 2)
-  discount  Decimal    @default(0.00) @db.Decimal(15, 2)
-  taxRate   Decimal    @default(14.00) @db.Decimal(5, 2)
-  taxAmount Decimal    @default(0.00) @db.Decimal(15, 2)
-  total     Decimal    @db.Decimal(15, 2)
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
+  quantity  Decimal  @db.Decimal(15, 2)
+  unitPrice Decimal  @db.Decimal(15, 2)
+  discount  Decimal  @default(0.00) @db.Decimal(15, 2)
+  taxRate   Decimal  @default(14.00) @db.Decimal(5, 2)
+  taxAmount Decimal  @default(0.00) @db.Decimal(15, 2)
+  total     Decimal  @db.Decimal(15, 2)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  order     SalesOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  product   Product    @relation(fields: [productId], references: [id], onDelete: Restrict)
+  order   SalesOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product    @relation(fields: [productId], references: [id], onDelete: Restrict)
 
   @@index([orderId])
   @@index([productId])
@@ -577,11 +625,11 @@ model SalesInvoice {
   createdAt     DateTime           @default(now())
   updatedAt     DateTime           @updatedAt
 
-  customer      Customer           @relation(fields: [customerId], references: [id], onDelete: Restrict)
-  order         SalesOrder?        @relation(fields: [orderId], references: [id], onDelete: SetNull)
-  items         SalesInvoiceItem[]
-  payments      CustomerPayment[]
-  returns       SalesReturn[]
+  customer Customer           @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  order    SalesOrder?        @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  items    SalesInvoiceItem[]
+  payments CustomerPayment[]
+  returns  SalesReturn[]
 
   @@index([invoiceNumber])
   @@index([customerId])
@@ -593,20 +641,20 @@ model SalesInvoice {
 }
 
 model SalesInvoiceItem {
-  id        String       @id @default(cuid())
+  id        String   @id @default(cuid())
   invoiceId String
   productId String
-  quantity  Decimal      @db.Decimal(15, 2)
-  unitPrice Decimal      @db.Decimal(15, 2)
-  discount  Decimal      @default(0.00) @db.Decimal(15, 2)
-  taxRate   Decimal      @default(14.00) @db.Decimal(5, 2)
-  taxAmount Decimal      @default(0.00) @db.Decimal(15, 2)
-  total     Decimal      @db.Decimal(15, 2)
-  createdAt DateTime     @default(now())
-  updatedAt DateTime     @updatedAt
+  quantity  Decimal  @db.Decimal(15, 2)
+  unitPrice Decimal  @db.Decimal(15, 2)
+  discount  Decimal  @default(0.00) @db.Decimal(15, 2)
+  taxRate   Decimal  @default(14.00) @db.Decimal(5, 2)
+  taxAmount Decimal  @default(0.00) @db.Decimal(15, 2)
+  total     Decimal  @db.Decimal(15, 2)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  invoice   SalesInvoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
-  product   Product      @relation(fields: [productId], references: [id], onDelete: Restrict)
+  invoice SalesInvoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  product Product      @relation(fields: [productId], references: [id], onDelete: Restrict)
 
   @@index([invoiceId])
   @@index([productId])
@@ -625,8 +673,8 @@ model CustomerPayment {
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 
-  customer      Customer      @relation(fields: [customerId], references: [id], onDelete: Restrict)
-  invoice       SalesInvoice? @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  customer Customer      @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  invoice  SalesInvoice? @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
 
   @@index([paymentNumber])
   @@index([customerId])
@@ -648,9 +696,9 @@ model SalesReturn {
   createdAt    DateTime          @default(now())
   updatedAt    DateTime          @updatedAt
 
-  customer     Customer          @relation(fields: [customerId], references: [id], onDelete: Restrict)
-  invoice      SalesInvoice?     @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
-  items        SalesReturnItem[]
+  customer Customer          @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  invoice  SalesInvoice?     @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  items    SalesReturnItem[]
 
   @@index([returnNumber])
   @@index([customerId])
@@ -660,18 +708,18 @@ model SalesReturn {
 }
 
 model SalesReturnItem {
-  id        String      @id @default(cuid())
+  id        String   @id @default(cuid())
   returnId  String
   productId String
-  quantity  Decimal     @db.Decimal(15, 2)
-  unitPrice Decimal     @db.Decimal(15, 2)
-  taxAmount Decimal     @default(0.00) @db.Decimal(15, 2)
-  total     Decimal     @db.Decimal(15, 2)
-  createdAt DateTime    @default(now())
-  updatedAt DateTime    @updatedAt
+  quantity  Decimal  @db.Decimal(15, 2)
+  unitPrice Decimal  @db.Decimal(15, 2)
+  taxAmount Decimal  @default(0.00) @db.Decimal(15, 2)
+  total     Decimal  @db.Decimal(15, 2)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  return    SalesReturn @relation(fields: [returnId], references: [id], onDelete: Cascade)
-  product   Product     @relation(fields: [productId], references: [id], onDelete: Restrict)
+  return  SalesReturn @relation(fields: [returnId], references: [id], onDelete: Cascade)
+  product Product     @relation(fields: [productId], references: [id], onDelete: Restrict)
 
   @@index([returnId])
   @@index([productId])
@@ -682,23 +730,23 @@ model SalesReturnItem {
 // ------------------------------------------------------
 
 model Supplier {
-  id        String            @id @default(cuid())
-  code      String            @unique
+  id        String    @id @default(cuid())
+  code      String    @unique
   name      String
   phone     String?
   email     String?
   address   String?
   taxNumber String?
-  balance   Decimal           @default(0.00) @db.Decimal(15, 2)
-  createdAt DateTime          @default(now())
-  updatedAt DateTime          @updatedAt
+  balance   Decimal   @default(0.00) @db.Decimal(15, 2)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
   deletedAt DateTime?
 
-  orders    PurchaseOrder[]
-  receipts  GoodsReceipt[]
-  invoices  PurchaseInvoice[]
-  payments  SupplierPayment[]
-  returns   PurchaseReturn[]
+  orders   PurchaseOrder[]
+  receipts GoodsReceipt[]
+  invoices PurchaseInvoice[]
+  payments SupplierPayment[]
+  returns  PurchaseReturn[]
 
   @@index([code])
   @@index([name])
@@ -720,10 +768,10 @@ model PurchaseOrder {
   createdAt    DateTime            @default(now())
   updatedAt    DateTime            @updatedAt
 
-  supplier     Supplier            @relation(fields: [supplierId], references: [id], onDelete: Restrict)
-  items        PurchaseOrderItem[]
-  receipts     GoodsReceipt[]
-  invoices     PurchaseInvoice[]
+  supplier Supplier            @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  items    PurchaseOrderItem[]
+  receipts GoodsReceipt[]
+  invoices PurchaseInvoice[]
 
   @@index([poNumber])
   @@index([supplierId])
@@ -733,41 +781,41 @@ model PurchaseOrder {
 }
 
 model PurchaseOrderItem {
-  id        String        @id @default(cuid())
+  id        String   @id @default(cuid())
   poId      String
   productId String
-  quantity  Decimal       @db.Decimal(15, 2)
-  unitPrice Decimal       @db.Decimal(15, 2)
-  discount  Decimal       @default(0.00) @db.Decimal(15, 2)
-  taxRate   Decimal       @default(14.00) @db.Decimal(5, 2)
-  taxAmount Decimal       @default(0.00) @db.Decimal(15, 2)
-  total     Decimal       @db.Decimal(15, 2)
-  createdAt DateTime      @default(now())
-  updatedAt DateTime      @updatedAt
+  quantity  Decimal  @db.Decimal(15, 2)
+  unitPrice Decimal  @db.Decimal(15, 2)
+  discount  Decimal  @default(0.00) @db.Decimal(15, 2)
+  taxRate   Decimal  @default(14.00) @db.Decimal(5, 2)
+  taxAmount Decimal  @default(0.00) @db.Decimal(15, 2)
+  total     Decimal  @db.Decimal(15, 2)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  po        PurchaseOrder @relation(fields: [poId], references: [id], onDelete: Cascade)
-  product   Product       @relation(fields: [productId], references: [id], onDelete: Restrict)
+  po      PurchaseOrder @relation(fields: [poId], references: [id], onDelete: Cascade)
+  product Product       @relation(fields: [productId], references: [id], onDelete: Restrict)
 
   @@index([poId])
   @@index([productId])
 }
 
 model GoodsReceipt {
-  id            String             @id @default(cuid())
-  receiptNumber String             @unique
+  id            String   @id @default(cuid())
+  receiptNumber String   @unique
   poId          String?
   supplierId    String
   warehouseId   String
-  receiveDate   DateTime           @default(now())
+  receiveDate   DateTime @default(now())
   notes         String?
-  createdAt     DateTime           @default(now())
-  updatedAt     DateTime           @updatedAt
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
-  po            PurchaseOrder?     @relation(fields: [poId], references: [id], onDelete: SetNull)
-  supplier      Supplier           @relation(fields: [supplierId], references: [id], onDelete: Restrict)
-  warehouse     Warehouse          @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
-  items         GoodsReceiptItem[]
-  invoices      PurchaseInvoice[]
+  po        PurchaseOrder?     @relation(fields: [poId], references: [id], onDelete: SetNull)
+  supplier  Supplier           @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  warehouse Warehouse          @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  items     GoodsReceiptItem[]
+  invoices  PurchaseInvoice[]
 
   @@index([receiptNumber])
   @@index([supplierId])
@@ -776,16 +824,16 @@ model GoodsReceipt {
 }
 
 model GoodsReceiptItem {
-  id        String       @id @default(cuid())
+  id        String   @id @default(cuid())
   receiptId String
   productId String
-  quantity  Decimal      @db.Decimal(15, 2)
-  unitCost  Decimal      @default(0.00) @db.Decimal(15, 2)
-  createdAt DateTime     @default(now())
-  updatedAt DateTime     @updatedAt
+  quantity  Decimal  @db.Decimal(15, 2)
+  unitCost  Decimal  @default(0.00) @db.Decimal(15, 2)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  receipt   GoodsReceipt @relation(fields: [receiptId], references: [id], onDelete: Cascade)
-  product   Product      @relation(fields: [productId], references: [id], onDelete: Restrict)
+  receipt GoodsReceipt @relation(fields: [receiptId], references: [id], onDelete: Cascade)
+  product Product      @relation(fields: [productId], references: [id], onDelete: Restrict)
 
   @@index([receiptId])
   @@index([productId])
@@ -809,12 +857,12 @@ model PurchaseInvoice {
   createdAt     DateTime              @default(now())
   updatedAt     DateTime              @updatedAt
 
-  supplier      Supplier              @relation(fields: [supplierId], references: [id], onDelete: Restrict)
-  po            PurchaseOrder?        @relation(fields: [poId], references: [id], onDelete: SetNull)
-  receipt       GoodsReceipt?         @relation(fields: [receiptId], references: [id], onDelete: SetNull)
-  items         PurchaseInvoiceItem[]
-  payments      SupplierPayment[]
-  returns       PurchaseReturn[]
+  supplier Supplier              @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  po       PurchaseOrder?        @relation(fields: [poId], references: [id], onDelete: SetNull)
+  receipt  GoodsReceipt?         @relation(fields: [receiptId], references: [id], onDelete: SetNull)
+  items    PurchaseInvoiceItem[]
+  payments SupplierPayment[]
+  returns  PurchaseReturn[]
 
   @@index([invoiceNumber])
   @@index([supplierId])
@@ -827,40 +875,40 @@ model PurchaseInvoice {
 }
 
 model PurchaseInvoiceItem {
-  id        String          @id @default(cuid())
+  id        String   @id @default(cuid())
   invoiceId String
   productId String
-  quantity  Decimal         @db.Decimal(15, 2)
-  unitPrice Decimal         @db.Decimal(15, 2)
-  discount  Decimal         @default(0.00) @db.Decimal(15, 2)
-  taxRate   Decimal         @default(14.00) @db.Decimal(5, 2)
-  taxAmount Decimal         @default(0.00) @db.Decimal(15, 2)
-  total     Decimal         @db.Decimal(15, 2)
-  createdAt DateTime        @default(now())
-  updatedAt DateTime        @updatedAt
+  quantity  Decimal  @db.Decimal(15, 2)
+  unitPrice Decimal  @db.Decimal(15, 2)
+  discount  Decimal  @default(0.00) @db.Decimal(15, 2)
+  taxRate   Decimal  @default(14.00) @db.Decimal(5, 2)
+  taxAmount Decimal  @default(0.00) @db.Decimal(15, 2)
+  total     Decimal  @db.Decimal(15, 2)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  invoice   PurchaseInvoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
-  product   Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
+  invoice PurchaseInvoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  product Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
 
   @@index([invoiceId])
   @@index([productId])
 }
 
 model SupplierPayment {
-  id            String           @id @default(cuid())
-  paymentNumber String           @unique
+  id            String        @id @default(cuid())
+  paymentNumber String        @unique
   supplierId    String
   invoiceId     String?
-  amount        Decimal          @db.Decimal(15, 2)
-  method        PaymentMethod    @default(CASH)
-  date          DateTime         @default(now())
+  amount        Decimal       @db.Decimal(15, 2)
+  method        PaymentMethod @default(CASH)
+  date          DateTime      @default(now())
   reference     String?
   notes         String?
-  createdAt     DateTime         @default(now())
-  updatedAt     DateTime         @updatedAt
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
 
-  supplier      Supplier         @relation(fields: [supplierId], references: [id], onDelete: Restrict)
-  invoice       PurchaseInvoice? @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  supplier Supplier         @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  invoice  PurchaseInvoice? @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
 
   @@index([paymentNumber])
   @@index([supplierId])
@@ -883,10 +931,10 @@ model PurchaseReturn {
   createdAt    DateTime             @default(now())
   updatedAt    DateTime             @updatedAt
 
-  supplier     Supplier             @relation(fields: [supplierId], references: [id], onDelete: Restrict)
-  invoice      PurchaseInvoice?     @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
-  warehouse    Warehouse?           @relation(fields: [warehouseId], references: [id], onDelete: SetNull)
-  items        PurchaseReturnItem[]
+  supplier  Supplier             @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  invoice   PurchaseInvoice?     @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  warehouse Warehouse?           @relation(fields: [warehouseId], references: [id], onDelete: SetNull)
+  items     PurchaseReturnItem[]
 
   @@index([returnNumber])
   @@index([supplierId])
@@ -897,18 +945,18 @@ model PurchaseReturn {
 }
 
 model PurchaseReturnItem {
-  id        String         @id @default(cuid())
+  id        String   @id @default(cuid())
   returnId  String
   productId String
-  quantity  Decimal        @db.Decimal(15, 2)
-  unitPrice Decimal        @db.Decimal(15, 2)
-  taxAmount Decimal        @default(0.00) @db.Decimal(15, 2)
-  total     Decimal        @db.Decimal(15, 2)
-  createdAt DateTime       @default(now())
-  updatedAt DateTime       @updatedAt
+  quantity  Decimal  @db.Decimal(15, 2)
+  unitPrice Decimal  @db.Decimal(15, 2)
+  taxAmount Decimal  @default(0.00) @db.Decimal(15, 2)
+  total     Decimal  @db.Decimal(15, 2)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  return    PurchaseReturn @relation(fields: [returnId], references: [id], onDelete: Cascade)
-  product   Product        @relation(fields: [productId], references: [id], onDelete: Restrict)
+  return  PurchaseReturn @relation(fields: [returnId], references: [id], onDelete: Cascade)
+  product Product        @relation(fields: [productId], references: [id], onDelete: Restrict)
 
   @@index([returnId])
   @@index([productId])
@@ -919,16 +967,16 @@ model PurchaseReturnItem {
 // ------------------------------------------------------
 
 model Account {
-  id              String        @id @default(cuid())
-  code            String        @unique
-  name            String
-  type            AccountType
-  parentId        String?
-  isPostable      Boolean       @default(true)
-  balance         Decimal       @default(0.00) @db.Decimal(15, 2)
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
-  deletedAt       DateTime?
+  id         String      @id @default(cuid())
+  code       String      @unique
+  name       String
+  type       AccountType
+  parentId   String?
+  isPostable Boolean     @default(true)
+  balance    Decimal     @default(0.00) @db.Decimal(15, 2)
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  deletedAt  DateTime?
 
   parent          Account?      @relation("AccountHierarchy", fields: [parentId], references: [id], onDelete: Restrict)
   children        Account[]     @relation("AccountHierarchy")
@@ -937,14 +985,14 @@ model Account {
   paymentAccounts Expense[]     @relation("PaymentAccount")
 
   // Company Settings Account Mappings
-  arSettings         CompanySettings[] @relation("ArAccount")
-  apSettings         CompanySettings[] @relation("ApAccount")
-  salesSettings      CompanySettings[] @relation("SalesAccount")
-  cogsSettings       CompanySettings[] @relation("CogsAccount")
-  inventorySettings  CompanySettings[] @relation("InventoryAccount")
-  taxSettings        CompanySettings[] @relation("TaxAccount")
-  cashSettings       CompanySettings[] @relation("CashAccount")
-  bankSettings       CompanySettings[] @relation("BankAccount")
+  arSettings            CompanySettings[] @relation("ArAccount")
+  apSettings            CompanySettings[] @relation("ApAccount")
+  salesSettings         CompanySettings[] @relation("SalesAccount")
+  cogsSettings          CompanySettings[] @relation("CogsAccount")
+  inventorySettings     CompanySettings[] @relation("InventoryAccount")
+  taxSettings           CompanySettings[] @relation("TaxAccount")
+  cashSettings          CompanySettings[] @relation("CashAccount")
+  bankSettings          CompanySettings[] @relation("BankAccount")
   salaryExpenseSettings CompanySettings[] @relation("SalaryExpenseAccount")
   salaryPayableSettings CompanySettings[] @relation("SalaryPayableAccount")
 
@@ -967,7 +1015,7 @@ model JournalEntry {
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
 
-  lines       JournalLine[]
+  lines JournalLine[]
 
   @@index([entryNumber])
   @@index([date])
@@ -977,17 +1025,17 @@ model JournalEntry {
 }
 
 model JournalLine {
-  id          String       @id @default(cuid())
+  id          String   @id @default(cuid())
   entryId     String
   accountId   String
-  debit       Decimal      @default(0.00) @db.Decimal(15, 2)
-  credit      Decimal      @default(0.00) @db.Decimal(15, 2)
+  debit       Decimal  @default(0.00) @db.Decimal(15, 2)
+  credit      Decimal  @default(0.00) @db.Decimal(15, 2)
   description String?
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
-  entry       JournalEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
-  account     Account      @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  entry   JournalEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  account Account      @relation(fields: [accountId], references: [id], onDelete: Restrict)
 
   @@index([entryId])
   @@index([accountId])
@@ -1007,20 +1055,20 @@ model FiscalPeriod {
 }
 
 model Expense {
-  id                 String    @id @default(cuid())
-  expenseNumber      String    @unique
-  category           String
-  accountId          String
-  paidFromAccountId  String
-  amount             Decimal   @db.Decimal(15, 2)
-  date               DateTime  @default(now())
-  note               String?
-  createdAt          DateTime  @default(now())
-  updatedAt          DateTime  @updatedAt
-  deletedAt          DateTime?
+  id                String    @id @default(cuid())
+  expenseNumber     String    @unique
+  category          String
+  accountId         String
+  paidFromAccountId String
+  amount            Decimal   @db.Decimal(15, 2)
+  date              DateTime  @default(now())
+  note              String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  deletedAt         DateTime?
 
-  expenseAccount     Account   @relation("ExpenseAccount", fields: [accountId], references: [id], onDelete: Restrict)
-  paymentAccount     Account   @relation("PaymentAccount", fields: [paidFromAccountId], references: [id], onDelete: Restrict)
+  expenseAccount Account @relation("ExpenseAccount", fields: [accountId], references: [id], onDelete: Restrict)
+  paymentAccount Account @relation("PaymentAccount", fields: [paidFromAccountId], references: [id], onDelete: Restrict)
 
   @@index([expenseNumber])
   @@index([accountId])
@@ -1035,32 +1083,32 @@ model Expense {
 // ------------------------------------------------------
 
 model Department {
-  id          String     @id @default(cuid())
+  id          String    @id @default(cuid())
   name        String
-  code        String     @unique
+  code        String    @unique
   description String?
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
   deletedAt   DateTime?
 
-  employees   Employee[]
-  positions   Position[]
+  employees Employee[]
+  positions Position[]
 
   @@index([code])
   @@index([deletedAt])
 }
 
 model Position {
-  id           String      @id @default(cuid())
+  id           String    @id @default(cuid())
   title        String
-  code         String      @unique
+  code         String    @unique
   departmentId String?
-  createdAt    DateTime    @default(now())
-  updatedAt    DateTime    @updatedAt
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
   deletedAt    DateTime?
 
-  department   Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
-  employees    Employee[]
+  department Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  employees  Employee[]
 
   @@index([code])
   @@index([departmentId])
@@ -1068,28 +1116,28 @@ model Position {
 }
 
 model Employee {
-  id            String           @id @default(cuid())
-  code          String           @unique
+  id            String         @id @default(cuid())
+  code          String         @unique
   fullName      String
-  nationalId    String?          @unique
+  nationalId    String?        @unique
   phone         String?
-  email         String?          @unique
+  email         String?        @unique
   hireDate      DateTime
   departmentId  String
   positionId    String
-  baseSalary    Decimal          @db.Decimal(15, 2)
-  allowances    Decimal          @default(0.00) @db.Decimal(15, 2)
-  status        EmployeeStatus   @default(ACTIVE)
-  userId        String?          @unique
+  baseSalary    Decimal        @db.Decimal(15, 2)
+  allowances    Decimal        @default(0.00) @db.Decimal(15, 2)
+  status        EmployeeStatus @default(ACTIVE)
+  userId        String?        @unique
   notes         String?
   documentsNote String?
-  createdAt     DateTime         @default(now())
-  updatedAt     DateTime         @updatedAt
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
   deletedAt     DateTime?
 
-  user          User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
-  department    Department       @relation(fields: [departmentId], references: [id], onDelete: Restrict)
-  position      Position         @relation(fields: [positionId], references: [id], onDelete: Restrict)
+  user          User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  department    Department     @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  position      Position       @relation(fields: [positionId], references: [id], onDelete: Restrict)
   attendances   Attendance[]
   leaveRequests LeaveRequest[]
   payslips      Payslip[]
@@ -1114,7 +1162,7 @@ model Attendance {
   createdAt  DateTime         @default(now())
   updatedAt  DateTime         @updatedAt
 
-  employee   Employee         @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Restrict)
 
   @@unique([employeeId, date])
   @@index([employeeId])
@@ -1123,12 +1171,12 @@ model Attendance {
 }
 
 model LeaveType {
-  id            String         @id @default(cuid())
-  name          String
-  daysAllowed   Int            @default(21)
-  isPaid        Boolean        @default(true)
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
+  id          String   @id @default(cuid())
+  name        String
+  daysAllowed Int      @default(21)
+  isPaid      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   leaveRequests LeaveRequest[]
 }
@@ -1146,8 +1194,8 @@ model LeaveRequest {
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
 
-  employee        Employee    @relation(fields: [employeeId], references: [id], onDelete: Restrict)
-  leaveType       LeaveType   @relation(fields: [leaveTypeId], references: [id], onDelete: Restrict)
+  employee  Employee  @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  leaveType LeaveType @relation(fields: [leaveTypeId], references: [id], onDelete: Restrict)
 
   @@index([employeeId])
   @@index([leaveTypeId])
@@ -1176,7 +1224,7 @@ model PayrollRun {
   createdAt             DateTime      @default(now())
   updatedAt             DateTime      @updatedAt
 
-  payslips              Payslip[]
+  payslips Payslip[]
 
   @@unique([month, year])
   @@index([year, month])
@@ -1184,22 +1232,22 @@ model PayrollRun {
 }
 
 model Payslip {
-  id           String     @id @default(cuid())
+  id           String   @id @default(cuid())
   payrollRunId String
   employeeId   String
-  baseSalary   Decimal    @db.Decimal(15, 2)
-  allowances   Decimal    @default(0.00) @db.Decimal(15, 2)
-  deductions   Decimal    @default(0.00) @db.Decimal(15, 2)
-  absenceDays  Int        @default(0)
-  lateDays     Int        @default(0)
-  netSalary    Decimal    @db.Decimal(15, 2)
-  isPaid       Boolean    @default(false)
+  baseSalary   Decimal  @db.Decimal(15, 2)
+  allowances   Decimal  @default(0.00) @db.Decimal(15, 2)
+  deductions   Decimal  @default(0.00) @db.Decimal(15, 2)
+  absenceDays  Int      @default(0)
+  lateDays     Int      @default(0)
+  netSalary    Decimal  @db.Decimal(15, 2)
+  isPaid       Boolean  @default(false)
   notes        String?
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
-  payrollRun   PayrollRun @relation(fields: [payrollRunId], references: [id], onDelete: Cascade)
-  employee     Employee   @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  payrollRun PayrollRun @relation(fields: [payrollRunId], references: [id], onDelete: Cascade)
+  employee   Employee   @relation(fields: [employeeId], references: [id], onDelete: Restrict)
 
   @@unique([payrollRunId, employeeId])
   @@index([payrollRunId])
@@ -1222,9 +1270,105 @@ model Notification {
   metadata  Json?
   createdAt DateTime         @default(now())
 
-  user      User?            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, isRead])
   @@index([type])
   @@index([createdAt])
+}
+
+// ------------------------------------------------------
+// CRM  (leads -> opportunities -> quotes -> sales orders)
+// ------------------------------------------------------
+
+model CrmLead {
+  id                  String        @id @default(cuid())
+  name                String
+  company             String?
+  email               String?
+  phone               String?
+  source              CrmLeadSource @default(OTHER)
+  status              CrmLeadStatus @default(NEW)
+  estimatedValue      Decimal       @default(0.00) @db.Decimal(15, 2)
+  notes               String?
+  ownerId             String?
+  convertedCustomerId String?       @unique
+  convertedAt         DateTime?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+  deletedAt           DateTime?
+
+  owner                User?           @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  convertedCustomer    Customer?       @relation("CrmLeadConvertedCustomer", fields: [convertedCustomerId], references: [id], onDelete: SetNull)
+  convertedOpportunity CrmOpportunity? @relation("CrmLeadConvertedOpportunity")
+
+  @@index([status])
+  @@index([source])
+  @@index([ownerId])
+  @@index([deletedAt])
+  @@index([status, createdAt])
+}
+
+model CrmContact {
+  id         String   @id @default(cuid())
+  customerId String
+  name       String
+  jobTitle   String?
+  email      String?
+  phone      String?
+  isPrimary  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  customer      Customer         @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  opportunities CrmOpportunity[]
+
+  @@index([customerId])
+  @@index([name])
+}
+
+model CrmOpportunity {
+  id                String              @id @default(cuid())
+  title             String
+  customerId        String
+  contactId         String?
+  leadId            String?             @unique
+  stage             CrmOpportunityStage @default(QUALIFICATION)
+  value             Decimal             @default(0.00) @db.Decimal(15, 2)
+  probability       Int                 @default(10)
+  expectedCloseDate DateTime?
+  ownerId           String?
+  lostReason        String?
+  closedAt          DateTime?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  customer   Customer         @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  contact    CrmContact?      @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  lead       CrmLead?         @relation("CrmLeadConvertedOpportunity", fields: [leadId], references: [id], onDelete: SetNull)
+  owner      User?            @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  activities CrmActivity[]
+  quotations SalesQuotation[]
+
+  @@index([stage])
+  @@index([customerId])
+  @@index([ownerId])
+  @@index([expectedCloseDate])
+  @@index([stage, expectedCloseDate])
+}
+
+model CrmActivity {
+  id            String          @id @default(cuid())
+  opportunityId String
+  type          CrmActivityType
+  subject       String?
+  body          String?
+  userId        String?
+  createdAt     DateTime        @default(now())
+
+  opportunity CrmOpportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  user        User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([opportunityId, createdAt])
+  @@index([type])
 }

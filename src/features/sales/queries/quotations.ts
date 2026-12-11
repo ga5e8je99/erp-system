@@ -73,6 +73,7 @@ export async function getQuotationById(id: string) {
     where: { id },
     include: {
       customer: true,
+      opportunity: { select: { id: true, title: true, stage: true } },
       orders: {
         select: { id: true, orderNumber: true, status: true, total: true },
       },

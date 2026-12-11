@@ -6,14 +6,17 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/rbac";
 import { logAudit } from "@/lib/audit";
-import { Prisma, SalesQuotationStatus, SalesOrderStatus } from "@prisma/client";
+import { Prisma, SalesQuotationStatus } from "@prisma/client";
 import { toSafeError } from "@/lib/safe-error";
 import {
   salesQuotationSchema,
   type SalesQuotationInput,
 } from "../schemas/sales";
 import { calculateDocumentTotals } from "../services/sales-calculations";
-import { getNextSalesDocNumber } from "../services/sales-service";
+import {
+  convertQuotationToOrderTransaction,
+  getNextSalesDocNumber,
+} from "../services/sales-service";
 
 export type ActionResult<T = unknown> =
   | { ok: true; data: T }
@@ -43,6 +46,21 @@ export async function createQuotationAction(
       return { ok: false, error: "CUSTOMER_NOT_FOUND" };
     }
 
+    // A quote raised from a CRM opportunity must belong to that deal's customer,
+    // otherwise the chain would point at two different customers.
+    if (data.opportunityId) {
+      const opportunity = await db.crmOpportunity.findUnique({
+        where: { id: data.opportunityId },
+        select: { id: true, customerId: true },
+      });
+      if (!opportunity) {
+        return { ok: false, error: "OPPORTUNITY_NOT_FOUND" };
+      }
+      if (opportunity.customerId !== data.customerId) {
+        return { ok: false, error: "OPPORTUNITY_CUSTOMER_MISMATCH" };
+      }
+    }
+
     // Server-side recalculation of totals
     const calc = calculateDocumentTotals({
       items: data.items.map((i) => ({
@@ -66,6 +84,7 @@ export async function createQuotationAction(
         data: {
           quotationNumber,
           customerId: data.customerId,
+          opportunityId: data.opportunityId || null,
           issueDate: new Date(data.issueDate),
           expiryDate: data.expiryDate ? new Date(data.expiryDate) : null,
           status: SalesQuotationStatus.DRAFT,
@@ -101,6 +120,7 @@ export async function createQuotationAction(
       after: {
         quotationNumber: result.quotationNumber,
         customerId: result.customerId,
+        opportunityId: result.opportunityId,
         total: calc.total,
       },
     });
@@ -284,64 +304,12 @@ export async function convertQuotationToOrderAction(
   try {
     const { user: currentUser } = await requirePermission("sales.order.manage");
 
-    const quotation = await db.salesQuotation.findUnique({
-      where: { id: quotationId },
-      include: { items: true },
-    });
-
-    if (!quotation) {
-      return { ok: false, error: "QUOTATION_NOT_FOUND" };
-    }
-
-    if (quotation.status === SalesQuotationStatus.REJECTED || quotation.status === SalesQuotationStatus.EXPIRED) {
-      return {
-        ok: false,
-        error: "INVALID_STATUS: لا يمكن تحويل عرض أسعار ملغي أو مرفوض",
-      };
-    }
-
-    const companySettings = await db.companySettings.findFirst();
-
-    const order = await db.$transaction(async (tx) => {
-      const orderNumber = await getNextSalesDocNumber(
-        tx,
-        "SO",
-        companySettings?.orderPrefix || "SO"
-      );
-
-      const createdOrder = await tx.salesOrder.create({
-        data: {
-          orderNumber,
-          customerId: quotation.customerId,
-          quotationId: quotation.id,
-          issueDate: new Date(),
-          status: SalesOrderStatus.DRAFT,
-          subtotal: quotation.subtotal,
-          tax: quotation.tax,
-          total: quotation.total,
-          notes: quotation.notes ? `من عرض سعر ${quotation.quotationNumber}: ${quotation.notes}` : `من عرض سعر ${quotation.quotationNumber}`,
-          items: {
-            create: quotation.items.map((item) => ({
-              productId: item.productId,
-              quantity: item.quantity,
-              unitPrice: item.unitPrice,
-              discount: item.discount,
-              taxRate: item.taxRate,
-              taxAmount: item.taxAmount,
-              total: item.total,
-            })),
-          },
-        },
-      });
-
-      // Mark quotation accepted
-      await tx.salesQuotation.update({
-        where: { id: quotationId },
-        data: { status: SalesQuotationStatus.ACCEPTED },
-      });
-
-      return createdOrder;
-    });
+    // One shared implementation: the sales screen and the CRM opportunity
+    // screen both create the order through this service, so an order never
+    // depends on which screen it was raised from.
+    const { order, quotation } = await convertQuotationToOrderTransaction(
+      quotationId
+    );
 
     await logAudit({
       action: "QUOTATION_CONVERT_TO_ORDER",

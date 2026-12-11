@@ -17,19 +17,43 @@ const ACTION_MESSAGE_KEYS: Record<string, string> = {
   ROLE_CREATE: "roleCreate",
   ROLE_UPDATE: "roleUpdate",
   ROLE_PERMISSIONS_UPDATE: "rolePermissionsUpdate",
+  CUSTOMER_CREATE: "customerCreate",
+  QUOTATION_CREATE: "quotationCreate",
+  QUOTATION_CONVERT_TO_ORDER: "quotationConvertToOrder",
+  CRM_LEAD_CREATE: "crmLeadCreate",
+  CRM_LEAD_UPDATE: "crmLeadUpdate",
+  CRM_LEAD_STATUS_CHANGE: "crmLeadStatusChange",
+  CRM_LEAD_CONVERT: "crmLeadConvert",
+  CRM_LEAD_DELETE: "crmLeadDelete",
+  CRM_OPPORTUNITY_CREATE: "crmOpportunityCreate",
+  CRM_OPPORTUNITY_UPDATE: "crmOpportunityUpdate",
+  CRM_OPPORTUNITY_STAGE_CHANGE: "crmOpportunityStageChange",
+  CRM_ACTIVITY_CREATE: "crmActivityCreate",
   LOGIN_SUCCESS: "loginSuccess",
   LOGIN_FAILED: "loginFailed",
   LOGIN_RATE_LIMITED: "loginRateLimited",
   LOGOUT: "logout",
 };
 
-const DANGER_ACTIONS = new Set(["LOGIN_FAILED", "LOGIN_RATE_LIMITED"]);
-const WARNING_ACTIONS = new Set(["USER_DEACTIVATE", "USER_PASSWORD_RESET"]);
+const DANGER_ACTIONS = new Set([
+  "LOGIN_FAILED",
+  "LOGIN_RATE_LIMITED",
+  "CRM_LEAD_DELETE",
+]);
+const WARNING_ACTIONS = new Set([
+  "USER_DEACTIVATE",
+  "USER_PASSWORD_RESET",
+  "CRM_LEAD_STATUS_CHANGE",
+  "CRM_OPPORTUNITY_STAGE_CHANGE",
+]);
 const SUCCESS_ACTIONS = new Set([
   "USER_CREATE",
   "USER_ACTIVATE",
   "ROLE_CREATE",
   "LOGIN_SUCCESS",
+  "CUSTOMER_CREATE",
+  "CRM_LEAD_CONVERT",
+  "QUOTATION_CONVERT_TO_ORDER",
 ]);
 
 /** Message key under the `audit.actions` namespace, or null for unknown codes. */

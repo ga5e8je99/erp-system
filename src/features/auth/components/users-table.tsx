@@ -66,9 +66,16 @@ interface UsersTableProps {
   roles: RoleItem[];
   total: number;
   currentUserId?: string;
+  adminRoleIds?: string[];
 }
 
-export function UsersTable({ users, roles, total, currentUserId }: UsersTableProps) {
+export function UsersTable({
+  users,
+  roles,
+  total,
+  currentUserId,
+  adminRoleIds = [],
+}: UsersTableProps) {
   const t = useTranslations("users");
   const tCommon = useTranslations("common");
   const router = useRouter();
@@ -124,7 +131,9 @@ export function UsersTable({ users, roles, total, currentUserId }: UsersTablePro
           return next;
         });
         if (res.error === "CANNOT_DEACTIVATE_SELF") {
-          toast.error("لا يمكنك تعطيل حسابك الحالي");
+          toast.error(t("errorCannotDeactivateSelf"));
+        } else if (res.error === "LAST_ADMIN") {
+          toast.error(t("errorLastAdmin"));
         } else {
           toast.error(tCommon("error"));
         }
@@ -231,14 +240,29 @@ export function UsersTable({ users, roles, total, currentUserId }: UsersTablePro
                         {u.name.substring(0, 2).toUpperCase()}
                       </div>
                       <span>{u.name}</span>
+                      {currentUserId === u.id && (
+                        <Badge variant="secondary" className="text-[10px]">
+                          {t("youBadge")}
+                        </Badge>
+                      )}
                     </div>
                   </TableCell>
                   <TableCell className="text-muted-foreground">{u.email}</TableCell>
                   <TableCell>
-                    <Badge variant="outline" className="gap-1 font-normal">
-                      <Shield className="h-3 w-3 text-primary" />
-                      {u.role.name}
-                    </Badge>
+                    <div className="flex items-center gap-1.5">
+                      <Badge variant="outline" className="gap-1 font-normal">
+                        <Shield className="h-3 w-3 text-primary" />
+                        {u.role.name}
+                      </Badge>
+                      {adminRoleIds.includes(u.roleId) && (
+                        <Badge
+                          variant="outline"
+                          className="border-primary/40 text-[10px] text-primary"
+                        >
+                          {t("adminBadge")}
+                        </Badge>
+                      )}
+                    </div>
                   </TableCell>
                   <TableCell>
                     {(optimisticStatus[u.id] !== undefined ? optimisticStatus[u.id] : u.isActive) ? (
@@ -306,6 +330,7 @@ export function UsersTable({ users, roles, total, currentUserId }: UsersTablePro
         onOpenChange={setFormDialogOpen}
         userToEdit={userToEdit}
         roles={roles}
+        currentUserId={currentUserId}
       />
 
       <ResetPasswordDialog

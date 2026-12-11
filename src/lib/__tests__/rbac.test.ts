@@ -30,12 +30,12 @@ describe("RBAC Permissions Engine", () => {
       role: "Sales",
       permissions: [
         "sales.customer.view",
-        "sales.order.create",
+        "sales.order.manage",
         "sales.invoice.create",
       ],
     };
 
-    expect(hasPermission(salesUser, "sales.order.create")).toBe(true);
+    expect(hasPermission(salesUser, "sales.order.manage")).toBe(true);
     expect(hasPermission(salesUser, "sales.invoice.create")).toBe(true);
     expect(hasPermission(salesUser, "sales.customer.view")).toBe(true);
   });
@@ -43,7 +43,7 @@ describe("RBAC Permissions Engine", () => {
   it("denies access when permission is missing", () => {
     const salesUser = {
       role: "Sales",
-      permissions: ["sales.customer.view", "sales.order.create"],
+      permissions: ["sales.customer.view", "sales.order.manage"],
     };
 
     expect(hasPermission(salesUser, "accounting.account.manage")).toBe(false);
@@ -66,9 +66,9 @@ describe("RBAC Permissions Engine", () => {
   });
 
   it("denies access safely when user or session is null or undefined", () => {
-    expect(hasPermission(null, "sales.order.create")).toBe(false);
-    expect(hasPermission(undefined, "sales.order.create")).toBe(false);
-    expect(hasPermission({ user: null }, "sales.order.create")).toBe(false);
+    expect(hasPermission(null, "sales.order.manage")).toBe(false);
+    expect(hasPermission(undefined, "sales.order.manage")).toBe(false);
+    expect(hasPermission({ user: null }, "sales.order.manage")).toBe(false);
   });
 
   it("constructs ForbiddenError with the target permission", () => {

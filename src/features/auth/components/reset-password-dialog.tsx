@@ -94,6 +94,9 @@ export function ResetPasswordDialog({
                 {errors.newPassword.message}
               </p>
             )}
+            <p className="text-[11px] text-muted-foreground">
+              {t("resetRevokesSessions")}
+            </p>
           </div>
 
           <DialogFooter className="gap-2 sm:gap-0">

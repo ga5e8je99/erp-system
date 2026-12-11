@@ -299,6 +299,7 @@
     "name": "الاسم الكامل",
     "email": "البريد الإلكتروني",
     "role": "الدور الوظيفي",
+    "status": "الحالة",
     "password": "كلمة المرور",
     "locale": "اللغة الافتراضية",
     "lastLogin": "آخر تسجيل دخول",
@@ -308,23 +309,50 @@
     "resetPassword": "إعادة تعيين كلمة المرور",
     "newPassword": "كلمة المرور الجديدة",
     "confirmReset": "تعيين كلمة المرور",
+    "resetRevokesSessions": "سيتم تسجيل خروج المستخدم من جميع الجلسات المفتوحة بعد إعادة تعيين كلمة المرور",
     "userCreated": "تم إنشاء المستخدم بنجاح",
     "userUpdated": "تم تحديث بيانات المستخدم بنجاح",
     "statusUpdated": "تم تحديث حالة المستخدم بنجاح",
     "passwordResetSuccess": "تمت إعادة تعيين كلمة المرور بنجاح",
-    "totalUsers": "إجمالي المستخدمين"
+    "totalUsers": "إجمالي المستخدمين",
+    "youBadge": "أنت",
+    "adminBadge": "مدير",
+    "cannotChangeOwnRole": "لا يمكنك تغيير دورك الوظيفي بنفسك، اطلب من مدير آخر تعديله",
+    "errorCannotDeactivateSelf": "لا يمكنك تعطيل حسابك الحالي",
+    "errorCannotDemoteSelf": "لا يمكنك إزالة صلاحيات الإدارة من حسابك بنفسك",
+    "errorLastAdmin": "لا يمكن تعطيل أو خفض آخر مدير نشط في النظام",
+    "errorRoleNotFound": "الدور الوظيفي المحدد غير موجود",
+    "errorDuplicateEmail": "البريد الإلكتروني مستخدم بالفعل",
+    "errorPasswordTooShort": "كلمة المرور يجب ألا تقل عن 6 أحرف"
   },
   "roles": {
     "title": "الأدوار والصلاحيات",
     "subtitle": "تحديد وتخصيص صلاحيات الوصول لكل دور وظيفي في المؤسسة",
     "roleName": "اسم الدور",
     "description": "الوصف",
-    "permissionsCount": "عدد الصلاحيات",
-    "usersCount": "المستخدمين",
+    "permissionsCount": "{count} صلاحية مفعلة",
+    "usersCount": "{count} مستخدم",
     "editPermissions": "تعديل الصلاحيات",
     "savePermissions": "حفظ الصلاحيات",
     "permissionsSaved": "تم حفظ مصفوفة صلاحيات الدور بنجاح",
-    "selectAll": "تحديد الكل في القسم"
+    "selectAll": "تحديد الكل في القسم",
+    "addRole": "إضافة دور",
+    "editRole": "تعديل الدور",
+    "roleCreated": "تم إنشاء الدور بنجاح",
+    "roleUpdated": "تم تحديث الدور بنجاح",
+    "roleNamePlaceholder": "مثال: أمين مستودع",
+    "descriptionPlaceholder": "وصف مختصر لمهام هذا الدور",
+    "permissionsAfterCreate": "بعد إنشاء الدور، افتح \"تعديل الصلاحيات\" لتحديد الصلاحيات المسموحة له.",
+    "adminRoleBadge": "مدير",
+    "noDescription": "لا يوجد وصف محدد",
+    "selectedCount": "{count} صلاحية محددة",
+    "clearAll": "إلغاء تحديد الكل في القسم",
+    "permissionKeysHint": "{count} صلاحية متاحة في النظام، مجمعة حسب القسم",
+    "errorReservedName": "هذا الاسم محجوز لأدوار النظام",
+    "errorDuplicateName": "يوجد دور آخر بهذا الاسم بالفعل",
+    "errorValidation": "تحقق من البيانات المدخلة",
+    "errorLastAdminRole": "لا يمكن إزالة صلاحية الوصول الكامل (*) من آخر دور يمنحها، لأن ذلك يقفل إدارة النظام للجميع",
+    "errorInvalidPermission": "إحدى الصلاحيات المحددة غير موجودة في النظام"
   },
   "inventory": {
     "title": "إدارة المخزون والمستودعات",
@@ -1202,5 +1230,30 @@
     "groupGeneral": "الإعدادات العامة والتعريفية",
     "groupFinancial": "الإعدادات المالية والمحاسبية",
     "groupOperations": "العمليات والتشغيل"
+  },
+  "audit": {
+    "columns": {
+      "time": "التوقيت",
+      "actor": "المنفذ",
+      "action": "الإجراء",
+      "target": "الهدف",
+      "details": "التفاصيل"
+    },
+    "unknownActor": "غير معروف",
+    "systemActor": "النظام",
+    "actions": {
+      "userCreate": "إنشاء مستخدم",
+      "userUpdate": "تعديل مستخدم",
+      "userActivate": "تفعيل مستخدم",
+      "userDeactivate": "تعطيل مستخدم",
+      "userPasswordReset": "إعادة تعيين كلمة المرور",
+      "roleCreate": "إنشاء دور",
+      "roleUpdate": "تعديل دور",
+      "rolePermissionsUpdate": "تعديل صلاحيات دور",
+      "loginSuccess": "تسجيل دخول ناجح",
+      "loginFailed": "محاولة دخول فاشلة",
+      "loginRateLimited": "تجاوز حد محاولات الدخول",
+      "logout": "تسجيل خروج"
+    }
   }
 }

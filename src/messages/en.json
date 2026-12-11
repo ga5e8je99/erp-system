@@ -299,6 +299,7 @@
     "name": "Full Name",
     "email": "Email Address",
     "role": "Role",
+    "status": "Status",
     "password": "Password",
     "locale": "Default Language",
     "lastLogin": "Last Login",
@@ -308,23 +309,50 @@
     "resetPassword": "Reset Password",
     "newPassword": "New Password",
     "confirmReset": "Set Password",
+    "resetRevokesSessions": "The user will be signed out of all open sessions after the password reset",
     "userCreated": "User created successfully",
     "userUpdated": "User updated successfully",
     "statusUpdated": "User status updated successfully",
     "passwordResetSuccess": "Password reset successfully",
-    "totalUsers": "Total Users"
+    "totalUsers": "Total Users",
+    "youBadge": "You",
+    "adminBadge": "Admin",
+    "cannotChangeOwnRole": "You cannot change your own role, ask another admin to do it",
+    "errorCannotDeactivateSelf": "You cannot deactivate your own account",
+    "errorCannotDemoteSelf": "You cannot remove admin access from your own account",
+    "errorLastAdmin": "The last active admin cannot be deactivated or demoted",
+    "errorRoleNotFound": "The selected role does not exist",
+    "errorDuplicateEmail": "That email is already in use",
+    "errorPasswordTooShort": "Password must be at least 6 characters"
   },
   "roles": {
     "title": "Roles & Permissions",
     "subtitle": "Define and configure access rights for each organizational role",
     "roleName": "Role Name",
     "description": "Description",
-    "permissionsCount": "Permissions Count",
-    "usersCount": "Users",
+    "permissionsCount": "{count} permissions",
+    "usersCount": "{count} users",
     "editPermissions": "Edit Permissions",
     "savePermissions": "Save Permissions",
     "permissionsSaved": "Role permissions matrix saved successfully",
-    "selectAll": "Select All in Category"
+    "selectAll": "Select All in Category",
+    "addRole": "Add Role",
+    "editRole": "Edit Role",
+    "roleCreated": "Role created successfully",
+    "roleUpdated": "Role updated successfully",
+    "roleNamePlaceholder": "e.g. Warehouse Keeper",
+    "descriptionPlaceholder": "Short description of what this role does",
+    "permissionsAfterCreate": "After creating the role, open \"Edit Permissions\" to choose what it may do.",
+    "adminRoleBadge": "Admin",
+    "noDescription": "No description",
+    "selectedCount": "{count} permissions selected",
+    "clearAll": "Clear all in category",
+    "permissionKeysHint": "{count} permission keys in the system, grouped by area",
+    "errorReservedName": "That name is reserved for system roles",
+    "errorDuplicateName": "Another role already uses that name",
+    "errorValidation": "Check the values you entered",
+    "errorLastAdminRole": "The full-access (*) permission cannot be removed from the last role that grants it, that would lock everyone out of system administration",
+    "errorInvalidPermission": "One of the selected permissions does not exist"
   },
   "inventory": {
     "title": "Inventory Management",
@@ -1202,5 +1230,30 @@
     "groupGeneral": "General Settings",
     "groupFinancial": "Financial & Accounting",
     "groupOperations": "Operations & Rules"
+  },
+  "audit": {
+    "columns": {
+      "time": "Time",
+      "actor": "Changed by",
+      "action": "Action",
+      "target": "Target",
+      "details": "Details"
+    },
+    "unknownActor": "Unknown",
+    "systemActor": "System",
+    "actions": {
+      "userCreate": "Created user",
+      "userUpdate": "Updated user",
+      "userActivate": "Activated user",
+      "userDeactivate": "Deactivated user",
+      "userPasswordReset": "Reset password",
+      "roleCreate": "Created role",
+      "roleUpdate": "Updated role",
+      "rolePermissionsUpdate": "Changed role permissions",
+      "loginSuccess": "Signed in",
+      "loginFailed": "Failed sign-in",
+      "loginRateLimited": "Rate-limited sign-in",
+      "logout": "Signed out"
+    }
   }
 }

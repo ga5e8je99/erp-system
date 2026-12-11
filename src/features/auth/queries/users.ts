@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { Prisma } from "@prisma/client";
 import { clampPagination } from "@/lib/pagination";
+import { ADMIN_WILDCARD } from "@/features/auth/services/user-guards";
 
 export interface GetUsersParams {
   search?: string;
@@ -83,6 +84,11 @@ export async function getRolesWithPermissions() {
         permissions: {
           select: {
             permissionId: true,
+            permission: {
+              select: {
+                key: true,
+              },
+            },
           },
         },
         _count: {
@@ -100,4 +106,74 @@ export async function getRolesWithPermissions() {
   ]);
 
   return { roles, permissions };
+}
+
+/** Permission keys attached to a single role. */
+export async function getRolePermissionKeys(roleId: string): Promise<string[]> {
+  const role = await db.role.findUnique({
+    where: { id: roleId },
+    select: {
+      permissions: {
+        select: {
+          permission: {
+            select: { key: true },
+          },
+        },
+      },
+    },
+  });
+
+  if (!role) return [];
+  return role.permissions.map((rp) => rp.permission.key);
+}
+
+/** How many active, non-deleted users currently hold the `*` wildcard. */
+export async function countActiveAdmins(): Promise<number> {
+  return db.user.count({
+    where: {
+      isActive: true,
+      deletedAt: null,
+      role: {
+        permissions: {
+          some: {
+            permission: { key: ADMIN_WILDCARD },
+          },
+        },
+      },
+    },
+  });
+}
+
+/** Ids of the roles that grant the `*` wildcard, used for the admin badge. */
+export async function getAdminRoleIds(): Promise<string[]> {
+  const roles = await db.role.findMany({
+    where: {
+      permissions: {
+        some: {
+          permission: { key: ADMIN_WILDCARD },
+        },
+      },
+    },
+    select: { id: true },
+  });
+
+  return roles.map((role) => role.id);
+}
+
+/** True when another role besides `roleId` still grants the `*` wildcard. */
+export async function otherRoleGrantsAdminAccess(
+  roleId: string
+): Promise<boolean> {
+  const count = await db.role.count({
+    where: {
+      id: { not: roleId },
+      permissions: {
+        some: {
+          permission: { key: ADMIN_WILDCARD },
+        },
+      },
+    },
+  });
+
+  return count > 0;
 }

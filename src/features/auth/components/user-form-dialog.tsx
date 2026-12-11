@@ -55,6 +55,7 @@ interface UserFormDialogProps {
   onOpenChange: (open: boolean) => void;
   userToEdit?: UserToEdit | null;
   roles: RoleOption[];
+  currentUserId?: string;
 }
 
 export function UserFormDialog({
@@ -62,10 +63,12 @@ export function UserFormDialog({
   onOpenChange,
   userToEdit,
   roles,
+  currentUserId,
 }: UserFormDialogProps) {
   const t = useTranslations("users");
   const tCommon = useTranslations("common");
   const isEditing = Boolean(userToEdit);
+  const isSelf = Boolean(userToEdit && currentUserId === userToEdit.id);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const {
@@ -97,6 +100,23 @@ export function UserFormDialog({
   const selectedRoleId = watch("roleId");
   const selectedLocale = watch("locale");
 
+  const errorMessage = (code: string) => {
+    switch (code) {
+      case "DUPLICATE_EMAIL":
+        return t("errorDuplicateEmail");
+      case "CANNOT_DEMOTE_SELF":
+        return t("errorCannotDemoteSelf");
+      case "CANNOT_DEACTIVATE_SELF":
+        return t("errorCannotDeactivateSelf");
+      case "LAST_ADMIN":
+        return t("errorLastAdmin");
+      case "ROLE_NOT_FOUND":
+        return t("errorRoleNotFound");
+      default:
+        return tCommon("error");
+    }
+  };
+
   const onSubmit = async (data: UserDialogInput) => {
     setIsSubmitting(true);
     try {
@@ -115,11 +135,11 @@ export function UserFormDialog({
           onOpenChange(false);
           reset();
         } else {
-          toast.error(res.error === "DUPLICATE_EMAIL" ? "البريد الإلكتروني مستخدم بالفعل" : tCommon("error"));
+          toast.error(errorMessage(res.error));
         }
       } else {
         if (!data.password || data.password.length < 6) {
-          toast.error("كلمة المرور يجب ألا تقل عن 6 أحرف");
+          toast.error(t("errorPasswordTooShort"));
           setIsSubmitting(false);
           return;
         }
@@ -136,7 +156,7 @@ export function UserFormDialog({
           onOpenChange(false);
           reset();
         } else {
-          toast.error(res.error === "DUPLICATE_EMAIL" ? "البريد الإلكتروني مسجل بالفعل" : tCommon("error"));
+          toast.error(errorMessage(res.error));
         }
       }
     } catch {
@@ -197,6 +217,7 @@ export function UserFormDialog({
             <Select
               value={selectedRoleId}
               onValueChange={(val) => val && setValue("roleId", val, { shouldValidate: true })}
+              disabled={isSelf}
             >
               <SelectTrigger>
                 <SelectValue placeholder="اختر الدور" />
@@ -209,6 +230,11 @@ export function UserFormDialog({
                 ))}
               </SelectContent>
             </Select>
+            {isSelf && (
+              <p className="text-[11px] text-muted-foreground">
+                {t("cannotChangeOwnRole")}
+              </p>
+            )}
             {errors.roleId && (
               <p className="text-xs text-destructive">{errors.roleId.message}</p>
             )}

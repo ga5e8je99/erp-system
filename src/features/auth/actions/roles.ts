@@ -6,6 +6,11 @@ import { requirePermission, isReservedRoleName } from "@/lib/rbac";
 import { logAudit } from "@/lib/audit";
 import { toSafeError } from "@/lib/safe-error";
 import {
+  assertCanUpdateRolePermissions,
+  grantsAdminAccess,
+} from "@/features/auth/services/user-guards";
+import { otherRoleGrantsAdminAccess } from "@/features/auth/queries/users";
+import {
   updateRolePermissionsSchema,
   createRoleSchema,
   updateRoleSchema,
@@ -35,6 +40,22 @@ export async function createRoleAction(
       return { ok: false, error: "RESERVED_ROLE_NAME" };
     }
 
+    const nameTaken = await db.role.findUnique({ where: { name } });
+    if (nameTaken) {
+      return { ok: false, error: "DUPLICATE_ROLE_NAME" };
+    }
+    const requestedIds = [...new Set(permissionIds ?? [])];
+    const validPermissions = await db.permission.findMany({
+      where: { id: { in: requestedIds } },
+      select: { id: true, key: true },
+    });
+
+    if (validPermissions.length !== requestedIds.length) {
+      return { ok: false, error: "INVALID_PERMISSION" };
+    }
+
+    const permissionKeys = validPermissions.map((p) => p.key).sort();
+
     const role = await db.$transaction(async (tx) => {
       const newRole = await tx.role.create({
         data: {
@@ -43,11 +64,11 @@ export async function createRoleAction(
         },
       });
 
-      if (permissionIds && permissionIds.length > 0) {
+      if (validPermissions.length > 0) {
         await tx.rolePermission.createMany({
-          data: permissionIds.map((permissionId) => ({
+          data: validPermissions.map((permission) => ({
             roleId: newRole.id,
-            permissionId,
+            permissionId: permission.id,
           })),
         });
       }
@@ -60,7 +81,12 @@ export async function createRoleAction(
       entity: "Role",
       entityId: role.id,
       userId: currentUser.id,
-      after: { name, description, permissionCount: permissionIds?.length || 0 },
+      after: {
+        name,
+        description: description ?? null,
+        permissions: permissionKeys,
+        permissionCount: permissionKeys.length,
+      },
     });
 
     revalidatePath("/[locale]/roles", "page");
@@ -101,6 +127,13 @@ export async function updateRoleAction(
     // Do not allow renaming a system role to a reserved name or if existing is a reserved role
     if (isReservedRoleName(existing.name)) {
       return { ok: false, error: "RESERVED_ROLE_NAME" };
+    }
+
+    if (name !== existing.name) {
+      const nameTaken = await db.role.findUnique({ where: { name } });
+      if (nameTaken) {
+        return { ok: false, error: "DUPLICATE_ROLE_NAME" };
+      }
     }
 
     const updated = await db.role.update({
@@ -149,7 +182,11 @@ export async function updateRolePermissionsAction(
     const role = await db.role.findUnique({
       where: { id: roleId },
       include: {
-        permissions: true,
+        permissions: {
+          include: {
+            permission: { select: { key: true } },
+          },
+        },
       },
     });
 
@@ -157,7 +194,30 @@ export async function updateRolePermissionsAction(
       return { ok: false, error: "ROLE_NOT_FOUND" };
     }
 
-    const previousPermissions = role.permissions.map((p) => p.permissionId);
+    const requestedIds = [...new Set(permissionIds)];
+    const validPermissions = await db.permission.findMany({
+      where: { id: { in: requestedIds } },
+      select: { id: true, key: true },
+    });
+
+    if (validPermissions.length !== requestedIds.length) {
+      return { ok: false, error: "INVALID_PERMISSION" };
+    }
+
+    const previousKeys = role.permissions
+      .map((p) => p.permission.key)
+      .sort();
+    const nextKeys = validPermissions.map((p) => p.key).sort();
+
+    // Guard rail: never strip the last wildcard, that would lock everyone out
+    const guard = assertCanUpdateRolePermissions({
+      roleHasAdminAccessBefore: grantsAdminAccess(previousKeys),
+      roleHasAdminAccessAfter: grantsAdminAccess(nextKeys),
+      otherRoleHasAdminAccess: await otherRoleGrantsAdminAccess(roleId),
+    });
+    if (!guard.ok) {
+      return { ok: false, error: guard.error };
+    }
 
     // Atomic transaction: replace permissions
     await db.$transaction(async (tx) => {
@@ -165,24 +225,24 @@ export async function updateRolePermissionsAction(
         where: { roleId },
       });
 
-      if (permissionIds.length > 0) {
+      if (validPermissions.length > 0) {
         await tx.rolePermission.createMany({
-          data: permissionIds.map((permissionId) => ({
+          data: validPermissions.map((permission) => ({
             roleId,
-            permissionId,
+            permissionId: permission.id,
           })),
         });
       }
     });
 
-    // 4. Audit Log
+    // 4. Audit Log (permission keys, so the activity view stays readable)
     await logAudit({
       action: "ROLE_PERMISSIONS_UPDATE",
       entity: "Role",
       entityId: roleId,
       userId: currentUser.id,
-      before: { permissions: previousPermissions },
-      after: { permissions: permissionIds },
+      before: { roleName: role.name, permissions: previousKeys },
+      after: { roleName: role.name, permissions: nextKeys },
     });
 
     revalidatePath("/[locale]/roles", "page");

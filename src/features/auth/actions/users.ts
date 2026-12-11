@@ -15,6 +15,15 @@ import {
   type UpdateUserInput,
   type ResetPasswordInput,
 } from "@/features/auth/schemas/auth";
+import {
+  assertCanAssignRole,
+  assertCanSetActive,
+  grantsAdminAccess,
+} from "@/features/auth/services/user-guards";
+import {
+  countActiveAdmins,
+  getRolePermissionKeys,
+} from "@/features/auth/queries/users";
 
 export type ActionResult<T = unknown> =
   | { ok: true; data: T }
@@ -49,6 +58,18 @@ export async function createUserAction(
       };
     }
 
+    const role = await db.role.findUnique({
+      where: { id: roleId },
+      select: { id: true },
+    });
+    if (!role) {
+      return {
+        ok: false,
+        error: "ROLE_NOT_FOUND",
+        fieldErrors: { roleId: ["الدور الوظيفي المحدد غير موجود"] },
+      };
+    }
+
     // Hash password
     const passwordHash = bcryptjs.hashSync(password, 10);
 
@@ -57,6 +78,7 @@ export async function createUserAction(
         name,
         email: normalizedEmail,
         passwordHash,
+        passwordChangedAt: new Date(),
         roleId,
         locale,
         isActive: true,
@@ -125,6 +147,48 @@ export async function updateUserAction(
       }
     }
 
+    // Guard rails: no self-demotion, never strand the last active admin
+    if (roleId !== existing.roleId) {
+      const nextRole = await db.role.findUnique({
+        where: { id: roleId },
+        select: { id: true },
+      });
+      if (!nextRole) {
+        return { ok: false, error: "ROLE_NOT_FOUND" };
+      }
+    }
+
+    const [currentRoleKeys, nextRoleKeys, activeAdminCount] = await Promise.all([
+      getRolePermissionKeys(existing.roleId),
+      getRolePermissionKeys(roleId),
+      countActiveAdmins(),
+    ]);
+
+    const roleGuard = assertCanAssignRole({
+      actorId: currentUser.id,
+      targetId: id,
+      currentRoleId: existing.roleId,
+      nextRoleId: roleId,
+      currentRoleHasAdminAccess: grantsAdminAccess(currentRoleKeys),
+      nextRoleHasAdminAccess: grantsAdminAccess(nextRoleKeys),
+      targetIsActive: existing.isActive,
+      activeAdminCount,
+    });
+    if (!roleGuard.ok) {
+      return { ok: false, error: roleGuard.error };
+    }
+
+    const statusGuard = assertCanSetActive({
+      actorId: currentUser.id,
+      targetId: id,
+      nextIsActive: isActive,
+      targetHasAdminAccess: grantsAdminAccess(currentRoleKeys),
+      activeAdminCount,
+    });
+    if (!statusGuard.ok) {
+      return { ok: false, error: statusGuard.error };
+    }
+
     const updatedUser = await db.user.update({
       where: { id },
       data: {
@@ -170,16 +234,25 @@ export async function toggleUserStatusAction(
   try {
     const { user: currentUser } = await requirePermission("auth.user.manage");
 
-    if (currentUser.id === userId && !isActive) {
-      return {
-        ok: false,
-        error: "CANNOT_DEACTIVATE_SELF",
-      };
-    }
-
     const existing = await db.user.findUnique({ where: { id: userId } });
     if (!existing) {
       return { ok: false, error: "NOT_FOUND" };
+    }
+
+    const [targetRoleKeys, activeAdminCount] = await Promise.all([
+      getRolePermissionKeys(existing.roleId),
+      countActiveAdmins(),
+    ]);
+
+    const guard = assertCanSetActive({
+      actorId: currentUser.id,
+      targetId: userId,
+      nextIsActive: isActive,
+      targetHasAdminAccess: grantsAdminAccess(targetRoleKeys),
+      activeAdminCount,
+    });
+    if (!guard.ok) {
+      return { ok: false, error: guard.error };
     }
 
     const updated = await db.user.update({
@@ -229,9 +302,11 @@ export async function resetPasswordAction(
 
     const passwordHash = bcryptjs.hashSync(parsed.data.newPassword, 10);
 
+    const changedAt = new Date();
+
     await db.user.update({
       where: { id: parsed.data.userId },
-      data: { passwordHash },
+      data: { passwordHash, passwordChangedAt: changedAt },
     });
 
     await logAudit({
@@ -239,6 +314,7 @@ export async function resetPasswordAction(
       entity: "User",
       entityId: parsed.data.userId,
       userId: currentUser.id,
+      after: { sessionsInvalidated: true },
     });
 
     return { ok: true, data: { success: true } };

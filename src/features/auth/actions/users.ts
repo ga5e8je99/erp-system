@@ -78,6 +78,7 @@ export async function createUserAction(
         name,
         email: normalizedEmail,
         passwordHash,
+        passwordChangedAt: new Date(),
         roleId,
         locale,
         isActive: true,
@@ -301,9 +302,11 @@ export async function resetPasswordAction(
 
     const passwordHash = bcryptjs.hashSync(parsed.data.newPassword, 10);
 
+    const changedAt = new Date();
+
     await db.user.update({
       where: { id: parsed.data.userId },
-      data: { passwordHash },
+      data: { passwordHash, passwordChangedAt: changedAt },
     });
 
     await logAudit({
@@ -311,6 +314,7 @@ export async function resetPasswordAction(
       entity: "User",
       entityId: parsed.data.userId,
       userId: currentUser.id,
+      after: { sessionsInvalidated: true },
     });
 
     return { ok: true, data: { success: true } };

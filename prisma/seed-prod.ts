@@ -1,5 +1,6 @@
 import { PrismaClient, AccountType } from "@prisma/client";
 import bcryptjs from "bcryptjs";
+import { PERMISSIONS, PERMISSION_KEYS, type PermissionKey } from "../src/lib/permissions";
 
 const prisma = new PrismaClient();
 
@@ -10,81 +11,7 @@ export async function seedProductionEssentials() {
   // 1. Permissions List
   // ----------------------------------------------------
   console.log("Creating system permissions...");
-  const permissionsData = [
-    // System wildcard
-    { key: "*", module: "system", description: "Full superuser access to all system functions and resources" },
-
-    // Auth & Users
-    { key: "auth.user.manage", module: "auth", description: "Manage users and accounts" },
-    { key: "auth.role.manage", module: "auth", description: "Manage roles and permissions" },
-    { key: "auth.audit.view", module: "auth", description: "View audit logs" },
-
-    // Company Settings
-    { key: "company.settings.manage", module: "settings", description: "Manage company settings and configuration" },
-
-    // Inventory
-    { key: "inventory.category.manage", module: "inventory", description: "Manage product categories" },
-    { key: "inventory.unit.manage", module: "inventory", description: "Manage measurement units" },
-    { key: "inventory.product.view", module: "inventory", description: "View products and catalog" },
-    { key: "inventory.product.create", module: "inventory", description: "Create new products" },
-    { key: "inventory.product.edit", module: "inventory", description: "Update existing products" },
-    { key: "inventory.product.delete", module: "inventory", description: "Delete products" },
-    { key: "inventory.warehouse.manage", module: "inventory", description: "Manage warehouses and locations" },
-    { key: "inventory.stock.adjust", module: "inventory", description: "Perform stock adjustments" },
-    { key: "inventory.stock.transfer", module: "inventory", description: "Transfer stock between warehouses" },
-
-    // Sales
-    { key: "sales.customer.view", module: "sales", description: "View customer profiles and list" },
-    { key: "sales.customer.manage", module: "sales", description: "Create and edit customer records" },
-    { key: "sales.quotation.view", module: "sales", description: "View sales quotations" },
-    { key: "sales.quotation.manage", module: "sales", description: "Create and update quotations" },
-    { key: "sales.order.view", module: "sales", description: "View sales orders" },
-    { key: "sales.order.manage", module: "sales", description: "Create and confirm sales orders" },
-    { key: "sales.invoice.view", module: "sales", description: "View sales invoices" },
-    { key: "sales.invoice.create", module: "sales", description: "Create sales invoices" },
-    { key: "sales.invoice.post", module: "sales", description: "Post and finalize sales invoices" },
-    { key: "sales.payment.create", module: "sales", description: "Record customer payments" },
-    { key: "sales.return.manage", module: "sales", description: "Process sales returns" },
-
-    // Purchasing
-    { key: "purchasing.supplier.view", module: "purchasing", description: "View supplier profiles" },
-    { key: "purchasing.supplier.manage", module: "purchasing", description: "Create and edit suppliers" },
-    { key: "purchasing.order.view", module: "purchasing", description: "View purchase orders" },
-    { key: "purchasing.order.manage", module: "purchasing", description: "Create and manage purchase orders" },
-    { key: "purchasing.receipt.view", module: "purchasing", description: "View goods receipts" },
-    { key: "purchasing.receipt.create", module: "purchasing", description: "Record goods receipts" },
-    { key: "purchasing.invoice.view", module: "purchasing", description: "View purchase invoices" },
-    { key: "purchasing.invoice.create", module: "purchasing", description: "Create purchase bills" },
-    { key: "purchasing.invoice.post", module: "purchasing", description: "Post and finalize purchase invoices" },
-    { key: "purchasing.payment.view", module: "purchasing", description: "View supplier payments" },
-    { key: "purchasing.payment.create", module: "purchasing", description: "Record payments to suppliers" },
-    { key: "purchasing.return.manage", module: "purchasing", description: "Process purchase returns" },
-
-    // Accounting
-    { key: "accounting.account.view", module: "accounting", description: "View chart of accounts" },
-    { key: "accounting.account.manage", module: "accounting", description: "Create and modify accounts" },
-    { key: "accounting.journal.view", module: "accounting", description: "View journal entries" },
-    { key: "accounting.journal.create", module: "accounting", description: "Create draft journal entries" },
-    { key: "accounting.journal.post", module: "accounting", description: "Post journal entries to ledger" },
-    { key: "accounting.period.manage", module: "accounting", description: "Manage fiscal periods" },
-    { key: "accounting.expense.manage", module: "accounting", description: "Record and manage expenses" },
-
-    // HR
-    { key: "hr.department.manage", module: "hr", description: "Manage organizational departments" },
-    { key: "hr.position.manage", module: "hr", description: "Manage employee job positions" },
-    { key: "hr.employee.view", module: "hr", description: "View employee profiles" },
-    { key: "hr.employee.manage", module: "hr", description: "Create, update and manage employees" },
-    { key: "hr.attendance.manage", module: "hr", description: "Record employee attendance" },
-    { key: "hr.leave.manage", module: "hr", description: "Process leave requests" },
-    { key: "hr.payroll.manage", module: "hr", description: "Process and run monthly payroll" },
-    { key: "hr.salary.view", module: "hr", description: "View sensitive employee salary details" },
-
-    // Reports
-    { key: "reports.sales.view", module: "reports", description: "View sales analytics and reports" },
-    { key: "reports.purchases.view", module: "reports", description: "View purchase analytics and reports" },
-    { key: "reports.inventory.view", module: "reports", description: "View inventory valuation and movement reports" },
-    { key: "reports.financial.view", module: "reports", description: "View income statements and balance sheets" },
-  ];
+  const permissionsData = PERMISSIONS;
 
   const permissions = await Promise.all(
     permissionsData.map((perm) =>
@@ -102,7 +29,11 @@ export async function seedProductionEssentials() {
   // 2. Roles & Permissions Mapping
   // ----------------------------------------------------
   console.log("Creating default system roles...");
-  const rolesData = [
+  const rolesData: {
+    name: string;
+    description: string;
+    permissions: PermissionKey[];
+  }[] = [
     {
       name: "Super Admin",
       description: "Full system administration with unrestricted access",
@@ -111,7 +42,8 @@ export async function seedProductionEssentials() {
     {
       name: "Admin",
       description: "Full system administration with unrestricted access",
-      permissions: ["*", ...permissions.map((p) => p.key)],
+      // PERMISSION_KEYS already contains the wildcard, so this is every key
+      permissions: [...PERMISSION_KEYS],
     },
     {
       name: "Accountant",
@@ -250,6 +182,7 @@ export async function seedProductionEssentials() {
         name: "مدير النظام (Admin)",
         email: "admin@masar.local",
         passwordHash,
+        passwordChangedAt: new Date(),
         roleId: roleEntities["Admin"].id,
         locale: "ar",
         isActive: true,

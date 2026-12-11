@@ -309,6 +309,7 @@
     "resetPassword": "Reset Password",
     "newPassword": "New Password",
     "confirmReset": "Set Password",
+    "resetRevokesSessions": "The user will be signed out of all open sessions after the password reset",
     "userCreated": "User created successfully",
     "userUpdated": "User updated successfully",
     "statusUpdated": "User status updated successfully",

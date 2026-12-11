@@ -236,3 +236,31 @@ describe("toggleUserStatusAction guard rails", () => {
     expect(result.ok).toBe(true);
   });
 });
+
+describe("resetPasswordAction", () => {
+  it("bumps passwordChangedAt so existing sessions become stale", async () => {
+    const { resetPasswordAction } = await import("../users");
+    mockExistingUser({ id: "u-target", roleId: SALES_ROLE });
+
+    const result = await resetPasswordAction({
+      userId: "u-target",
+      newPassword: "a-new-password",
+    });
+
+    expect(result.ok).toBe(true);
+
+    const updateArg = dbMock.user.update.mock.calls[0][0];
+    expect(updateArg.where).toEqual({ id: "u-target" });
+    expect(updateArg.data.passwordChangedAt).toBeInstanceOf(Date);
+    expect(updateArg.data.passwordHash).toBeTruthy();
+    expect(updateArg.data.passwordHash).not.toContain("a-new-password");
+
+    expect(logAuditMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: "USER_PASSWORD_RESET",
+        entityId: "u-target",
+        after: { sessionsInvalidated: true },
+      })
+    );
+  });
+});

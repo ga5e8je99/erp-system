@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { logger } from "@/lib/logger";
 import { checkRateLimit, recordFailedAttempt, clearRateLimit } from "@/lib/rate-limit";
 import { logAudit } from "@/lib/audit";
+import { isSessionStale } from "@/lib/session-revocation";
 import { authConfig } from "@/auth.config";
 
 const loginSchema = z.object({
@@ -160,6 +161,10 @@ export async function authorizeUser(credentials: unknown, request?: unknown) {
     role: user.role.name,
     permissions,
     locale: user.locale || "ar",
+    // Stamped into the token so a later password change invalidates it.
+    passwordChangedAt: user.passwordChangedAt
+      ? user.passwordChangedAt.getTime()
+      : 0,
   };
 }
 
@@ -177,6 +182,7 @@ export async function handleJwtCallback({
     token.role = user.role;
     token.permissions = user.permissions;
     token.locale = user.locale;
+    token.pwdAt = user.passwordChangedAt ?? 0;
     token.refreshedAt = Date.now();
     return token;
   }
@@ -197,6 +203,7 @@ export async function handleJwtCallback({
           isActive: true,
           deletedAt: true,
           locale: true,
+          passwordChangedAt: true,
           role: {
             select: {
               name: true,
@@ -214,6 +221,22 @@ export async function handleJwtCallback({
 
       // Invalidate session if user was deleted or disabled
       if (!dbUser || !dbUser.isActive || dbUser.deletedAt) {
+        return null;
+      }
+
+      // Invalidate session if the password changed after this token was issued
+      // (an admin reset, or a future self-service change). The user signs in
+      // again with the new password and gets a fresh token.
+      if (
+        isSessionStale(
+          token.pwdAt as number | undefined,
+          dbUser.passwordChangedAt
+        )
+      ) {
+        logger.info(
+          { userId: token.id },
+          "Revoking session: password changed after this token was issued"
+        );
         return null;
       }
 

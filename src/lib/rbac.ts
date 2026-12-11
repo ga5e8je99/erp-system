@@ -1,5 +1,6 @@
 import React from "react";
 import type { Session } from "next-auth";
+import type { PermissionKey } from "@/lib/permissions";
 
 export class ForbiddenError extends Error {
   public readonly permission: string;
@@ -27,63 +28,14 @@ export function isReservedRoleName(name: string): boolean {
   return RESERVED_ROLE_NAMES.some((reserved) => normalized === reserved);
 }
 
-export type PermissionKey =
-  | "auth.user.manage"
-  | "auth.role.manage"
-  | "auth.audit.view"
-  | "company.settings.manage"
-  | "inventory.category.manage"
-  | "inventory.unit.manage"
-  | "inventory.product.view"
-  | "inventory.product.create"
-  | "inventory.product.edit"
-  | "inventory.product.delete"
-  | "inventory.warehouse.manage"
-  | "inventory.stock.adjust"
-  | "inventory.stock.transfer"
-  | "sales.customer.view"
-  | "sales.customer.manage"
-  | "sales.quotation.view"
-  | "sales.quotation.manage"
-  | "sales.order.view"
-  | "sales.order.manage"
-  | "sales.invoice.view"
-  | "sales.invoice.create"
-  | "sales.invoice.post"
-  | "sales.payment.create"
-  | "sales.return.manage"
-  | "purchasing.supplier.view"
-  | "purchasing.supplier.manage"
-  | "purchasing.order.view"
-  | "purchasing.order.manage"
-  | "purchasing.receipt.view"
-  | "purchasing.receipt.create"
-  | "purchasing.invoice.view"
-  | "purchasing.invoice.create"
-  | "purchasing.invoice.post"
-  | "purchasing.payment.view"
-  | "purchasing.payment.create"
-  | "purchasing.return.manage"
-  | "accounting.account.view"
-  | "accounting.account.manage"
-  | "accounting.journal.view"
-  | "accounting.journal.create"
-  | "accounting.journal.post"
-  | "accounting.period.manage"
-  | "accounting.expense.manage"
-  | "hr.department.manage"
-  | "hr.position.manage"
-  | "hr.employee.view"
-  | "hr.employee.manage"
-  | "hr.attendance.manage"
-  | "hr.leave.manage"
-  | "hr.payroll.manage"
-  | "hr.salary.view"
-  | "reports.sales.view"
-  | "reports.purchases.view"
-  | "reports.inventory.view"
-  | "reports.financial.view"
-  | (string & {});
+/**
+ * The permission key union is derived from the seeded permission list, so a key
+ * that does not exist in `src/lib/permissions.ts` cannot be referenced here or
+ * anywhere else: it is a compile error instead of a gate that silently denies
+ * everyone.
+ */
+export type { PermissionKey } from "@/lib/permissions";
+export { ADMIN_WILDCARD, PERMISSIONS, PERMISSION_KEYS } from "@/lib/permissions";
 
 interface UserLike {
   role?: string | null;

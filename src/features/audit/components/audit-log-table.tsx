@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   Search,
   RotateCcw,
@@ -29,6 +29,12 @@ import {
 } from "@/components/ui/dialog";
 import { AuditDiffViewer } from "./audit-diff-viewer";
 import { EmptyState } from "@/components/shared/empty-state";
+import {
+  auditActionMessageKey,
+  auditActionTone,
+  humanizeAuditAction,
+  type AuditActionTone,
+} from "@/features/audit/services/audit-labels";
 
 export interface AuditLogItem {
   id: string;
@@ -41,6 +47,8 @@ export interface AuditLogItem {
   ip: string | null;
   userAgent: string | null;
   createdAt: string | Date;
+  /** Human name of the affected user or role, resolved server-side. */
+  targetLabel?: string | null;
   user?: {
     id: string;
     name: string | null;
@@ -72,7 +80,24 @@ export function AuditLogTable({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const locale = useLocale();
+  const t = useTranslations("audit");
   const isArabic = locale === "ar";
+
+  const actionLabel = (action: string) => {
+    const key = auditActionMessageKey(action);
+    return key && t.has(`actions.${key}`) ? t(`actions.${key}`) : humanizeAuditAction(action);
+  };
+
+  const toneClasses: Record<AuditActionTone, string> = {
+    success:
+      "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20 text-[10px]",
+    warning:
+      "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20 text-[10px]",
+    danger:
+      "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20 text-[10px]",
+    neutral:
+      "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20 text-[10px]",
+  };
 
   const searchInputRef = React.useRef<HTMLInputElement>(null);
 
@@ -239,8 +264,8 @@ export function AuditLogTable({
                 {isArabic ? "جميع العمليات" : "All Actions"}
               </SelectItem>
               {filterOptions.actions.map((act) => (
-                <SelectItem key={act} value={act} className="text-xs font-mono">
-                  {act}
+                <SelectItem key={act} value={act} className="text-xs">
+                  {actionLabel(act)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -298,9 +323,9 @@ export function AuditLogTable({
                     {isArabic ? "الوقت والتاريخ" : "Timestamp"}
                   </th>
                   <th className="py-3 px-4 text-start">{isArabic ? "المستخدم" : "User"}</th>
-                  <th className="py-3 px-4 text-start">{isArabic ? "نوع العملية" : "Action"}</th>
+                  <th className="py-3 px-4 text-start">{t("columns.action")}</th>
                   <th className="py-3 px-4 text-start">{isArabic ? "الكيان المتأثر" : "Entity"}</th>
-                  <th className="py-3 px-4 text-start">{isArabic ? "معرف السجل" : "Entity ID"}</th>
+                  <th className="py-3 px-4 text-start">{t("columns.target")}</th>
                   <th className="py-3 px-4 text-start">{isArabic ? "عنوان IP" : "IP Address"}</th>
                   <th className="py-3 px-4 text-center">{isArabic ? "المقارنة" : "Diff"}</th>
                 </tr>
@@ -342,15 +367,9 @@ export function AuditLogTable({
                       <td className="py-3 px-4 whitespace-nowrap">
                         <Badge
                           variant="secondary"
-                          className={
-                            log.action.includes("CREATE")
-                              ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20 text-[10px]"
-                              : log.action.includes("DELETE") || log.action.includes("VOID")
-                              ? "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20 text-[10px]"
-                              : "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20 text-[10px]"
-                          }
+                          className={toneClasses[auditActionTone(log.action)]}
                         >
-                          {log.action}
+                          {actionLabel(log.action)}
                         </Badge>
                       </td>
 
@@ -359,9 +378,17 @@ export function AuditLogTable({
                         {log.entity}
                       </td>
 
-                      {/* Entity ID */}
-                      <td className="py-3 px-4 font-mono text-[11px] text-muted-foreground whitespace-nowrap max-w-[140px] truncate">
-                        {log.entityId}
+                      {/* Target: resolved name, falling back to the raw id */}
+                      <td className="py-3 px-4 text-[11px] whitespace-nowrap max-w-[180px] truncate">
+                        {log.targetLabel ? (
+                          <span className="font-medium text-foreground">
+                            {log.targetLabel}
+                          </span>
+                        ) : (
+                          <span className="font-mono text-muted-foreground">
+                            {log.entityId}
+                          </span>
+                        )}
                       </td>
 
                       {/* IP */}

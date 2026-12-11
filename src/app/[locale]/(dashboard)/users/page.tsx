@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { auth } from "@/lib/auth";
 import { hasPermission } from "@/lib/rbac";
-import { getUsersList, getRolesForSelect } from "@/features/auth/queries/users";
+import { getUsersList, getRolesForSelect, getAdminRoleIds } from "@/features/auth/queries/users";
 import { UsersTable } from "@/features/auth/components/users-table";
 
 interface UsersPageProps {
@@ -35,13 +35,14 @@ export default async function UsersPage({
 
   const t = await getTranslations("users");
 
-  const [usersData, roles] = await Promise.all([
+  const [usersData, roles, adminRoleIds] = await Promise.all([
     getUsersList({
       search: sParams.search,
       roleId: sParams.roleId,
       page: sParams.page ? parseInt(sParams.page, 10) : 1,
     }),
     getRolesForSelect(),
+    getAdminRoleIds(),
   ]);
 
   return (
@@ -57,6 +58,7 @@ export default async function UsersPage({
           roles={roles}
           total={usersData.total}
           currentUserId={session.user.id}
+          adminRoleIds={adminRoleIds}
         />
       </Suspense>
     </div>

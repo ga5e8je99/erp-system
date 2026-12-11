@@ -96,7 +96,7 @@ export function InventoryValuationView({ data }: InventoryValuationViewProps) {
                       {row.currentStock} {row.unitSymbol}
                     </td>
                     <td className="py-2.5 px-4 text-end font-mono text-muted-foreground">{fmt(row.unitCost)}</td>
-                    <td className="py-2.5 px-4 text-end font-mono font-bold text-teal-700 dark:text-teal-400">
+                    <td className="py-2.5 px-4 text-end font-mono font-bold text-primary">
                       {fmt(row.totalValuation)}
                     </td>
                   </tr>
@@ -112,7 +112,7 @@ export function InventoryValuationView({ data }: InventoryValuationViewProps) {
                   </td>
                   <td className="py-3 px-4 text-center font-mono">{totalStockUnits}</td>
                   <td className="py-3 px-4 text-end font-mono text-muted-foreground">—</td>
-                  <td className="py-3 px-4 text-end font-mono text-teal-700 dark:text-teal-400 text-sm font-bold">
+                  <td className="py-3 px-4 text-end font-mono text-primary text-sm font-bold">
                     {fmt(totalValuation)}
                   </td>
                 </tr>

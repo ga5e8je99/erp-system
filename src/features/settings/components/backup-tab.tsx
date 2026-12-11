@@ -13,6 +13,7 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { toast } from "sonner";
+import { brand, brandProductName } from "@/branding";
 
 export function BackupTab() {
   const locale = useLocale();
@@ -26,9 +27,11 @@ export function BackupTab() {
     setTimeout(() => setCopiedSnippet(null), 2500);
   };
 
-  const backupCommand = `pg_dump -h localhost -U masar -d masar_erp | gzip > masar_backup_$(date +%Y%m%d_%H%M%S).sql.gz`;
-  const restoreCommand = `gunzip -c masar_backup_YYYYMMDD_HHMMSS.sql.gz | psql -h localhost -U masar -d masar_erp`;
-  const cronSnippet = `0 2 * * * pg_dump -h localhost -U masar -d masar_erp | gzip > /backups/masar_$(date +\\%F).sql.gz && gsutil cp /backups/masar_$(date +\\%F).sql.gz gs://masar-erp-backups/daily/`;
+  const dbUser = brand.slug;
+  const dbName = `${brand.slug}_erp`;
+  const backupCommand = `pg_dump -h localhost -U ${dbUser} -d ${dbName} | gzip > ${brand.slug}_backup_$(date +%Y%m%d_%H%M%S).sql.gz`;
+  const restoreCommand = `gunzip -c ${brand.slug}_backup_YYYYMMDD_HHMMSS.sql.gz | psql -h localhost -U ${dbUser} -d ${dbName}`;
+  const cronSnippet = `0 2 * * * pg_dump -h localhost -U ${dbUser} -d ${dbName} | gzip > /backups/${brand.slug}_$(date +\\%F).sql.gz && gsutil cp /backups/${brand.slug}_$(date +\\%F).sql.gz gs://${brand.slug}-erp-backups/daily/`;
 
   return (
     <div className="space-y-6 max-w-3xl">
@@ -53,8 +56,8 @@ export function BackupTab() {
           </p>
           <p className="text-amber-800/90 dark:text-amber-300/80 leading-relaxed text-[11px]">
             {isArabic
-              ? "يحتوي نظام Masar ERP على سجلات مالية وحسابات موظفين حساسة. احرص على تشفير ملفات النسخ الاحتياطي عند النقل والتخزين، وحفظ نسخة خارجية معزولة (Offsite Backup) واختبار إجراءات الاستعادة دورياً للتأكد من سلامة البيانات."
-              : "Masar ERP stores critical financial and payroll data. Ensure backup archives are encrypted both at rest and in transit, archived to isolated offsite storage, and test restores quarterly to verify archive integrity."}
+              ? `يحتوي نظام ${brandProductName("ar")} على سجلات مالية وحسابات موظفين حساسة. احرص على تشفير ملفات النسخ الاحتياطي عند النقل والتخزين، وحفظ نسخة خارجية معزولة (Offsite Backup) واختبار إجراءات الاستعادة دورياً للتأكد من سلامة البيانات.`
+              : `${brandProductName("en")} stores critical financial and payroll data. Ensure backup archives are encrypted both at rest and in transit, archived to isolated offsite storage, and test restores quarterly to verify archive integrity.`}
           </p>
         </div>
       </div>

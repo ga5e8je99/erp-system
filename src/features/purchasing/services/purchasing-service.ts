@@ -11,9 +11,19 @@ import { getNextDocumentNumber } from "@/lib/sequence";
 import {
   calculateWeightedAverageCost,
   determinePOStatusAfterReceipt,
+  roundToTwoDecimals,
 } from "./purchasing-calculations";
+import {
+  allocateInvoiceToReceipts,
+  allocateHeaderDiscount,
+  type GrniReceiptLine,
+} from "./grni-allocation";
 import type { SupplierStatementEntry } from "../types";
-import { postJournalEntry, getPostingAccountMappings } from "@/features/accounting/services/posting";
+import {
+  postJournalEntry,
+  getPostingAccountMappings,
+  type PostingLineInput,
+} from "@/features/accounting/services/posting";
 
 export type DbClient = Prisma.TransactionClient | typeof db;
 
@@ -77,9 +87,11 @@ export interface ReceiveGoodsParams {
 /**
  * Atomic Goods Receipt Transaction:
  * 1. Creates GoodsReceipt & GoodsReceiptItem records.
- * 2. Records StockMovement (IN) for each received item.
+ * 2. Records StockMovement (IN) for each received item, snapshotting the receipt cost.
  * 3. Re-calculates and updates Product.costPrice via Weighted Average Cost (WAC).
- * 4. If linked to a PO, calculates fulfillment across all receipts and updates PO status (PARTIALLY_RECEIVED or RECEIVED).
+ * 4. Posts Dr Inventory / Cr Goods Received Not Invoiced so the stock ledger and the
+ *    inventory account stay in step (the supplier invoice clears GRNI later).
+ * 5. If linked to a PO, calculates fulfillment across all receipts and updates PO status (PARTIALLY_RECEIVED or RECEIVED).
  */
 export async function receiveGoodsTransaction(
   params: ReceiveGoodsParams,
@@ -178,6 +190,7 @@ export async function receiveGoodsTransaction(
           warehouseId,
           type: "IN",
           quantity: item.quantity,
+          unitCost: item.unitCost,
           referenceType: "GOODS_RECEIPT",
           referenceId: receipt.id,
           note: `استلام بضائع - إيصال ${receiptNumber}`,
@@ -186,7 +199,44 @@ export async function receiveGoodsTransaction(
       }
     }
 
-    // 3. PO status transition (if linked to a PO)
+    // 3. Post the receipt journal: Dr Inventory / Cr GRNI at receipt cost.
+    const receiptValue = roundToTwoDecimals(
+      items.reduce((sum, item) => sum + item.quantity * item.unitCost, 0)
+    );
+
+    let journalEntry: Awaited<ReturnType<typeof postJournalEntry>> | null = null;
+
+    if (receiptValue > 0) {
+      const supplier = await tx.supplier.findUnique({
+        where: { id: supplierId },
+        select: { name: true },
+      });
+      const mappings = await getPostingAccountMappings(tx);
+
+      journalEntry = await postJournalEntry(tx, {
+        date: receiveDate,
+        description: `قيد استلام بضائع ${receiptNumber} - ${supplier?.name || ""}`,
+        sourceType: "GOODS_RECEIPT",
+        sourceId: receipt.id,
+        postedById: createdById ?? null,
+        lines: [
+          {
+            accountId: mappings.inventoryAccountId,
+            debit: receiptValue,
+            credit: 0,
+            description: `إدخال مخزون بإيصال استلام ${receiptNumber}`,
+          },
+          {
+            accountId: mappings.grniAccountId,
+            debit: 0,
+            credit: receiptValue,
+            description: `بضاعة مستلمة غير مفوترة بإيصال ${receiptNumber}`,
+          },
+        ],
+      });
+    }
+
+    // 4. PO status transition (if linked to a PO)
     let poUpdatedStatus: PurchaseOrderStatus | null = null;
     if (poId) {
       const po = await tx.purchaseOrder.findUnique({
@@ -236,6 +286,7 @@ export async function receiveGoodsTransaction(
     return {
       receipt,
       poUpdatedStatus,
+      journalEntry,
     };
   };
 
@@ -252,9 +303,13 @@ export interface PostPurchaseInvoiceParams {
  * 1. Locks document as ISSUED.
  * 2. Increments Supplier.balance (Accounts Payable liability).
  * 3. Creates balanced double-entry Journal Entry:
- *    - Dr Inventory Asset (1140)
+ *    - Dr GRNI (2140) for the received quantity, at the receipt cost it was posted at
+ *    - Dr/Cr Purchase Price Variance (5110) for the gap between invoiced price and receipt cost
+ *    - Dr Inventory (1140) for quantity that has no receipt behind it (unchanged behaviour)
  *    - Dr Input Tax (2120)
  *    - Cr Accounts Payable (2110)
+ * 4. Records the cleared quantity on the matched receipt lines so a second invoice
+ *    cannot clear the same receipt twice.
  */
 export async function postPurchaseInvoiceTransaction(
   params: PostPurchaseInvoiceParams,
@@ -269,6 +324,9 @@ export async function postPurchaseInvoiceTransaction(
         supplier: true,
         items: {
           include: { product: true },
+        },
+        receipt: {
+          include: { items: true },
         },
       },
     });
@@ -287,7 +345,64 @@ export async function postPurchaseInvoiceTransaction(
     const invoiceSubtotal = Number(invoice.subtotal) - Number(invoice.discount);
     const invoiceTax = Number(invoice.tax);
 
-    // 1. Increase Supplier Balance (credit liability)
+    // 1. Collect the receipt lines this invoice can clear GRNI against.
+    const receiptLines: GrniReceiptLine[] = [];
+
+    if (invoice.receipt) {
+      for (const item of invoice.receipt.items) {
+        receiptLines.push({
+          receiptItemId: item.id,
+          productId: item.productId,
+          quantity: Number(item.quantity),
+          unitCost: Number(item.unitCost),
+          invoicedQuantity: Number(item.invoicedQuantity),
+        });
+      }
+    } else if (invoice.poId) {
+      const poReceipts = await tx.goodsReceipt.findMany({
+        where: { poId: invoice.poId },
+        orderBy: { receiveDate: "asc" },
+        include: { items: true },
+      });
+
+      for (const poReceipt of poReceipts) {
+        for (const item of poReceipt.items) {
+          receiptLines.push({
+            receiptItemId: item.id,
+            productId: item.productId,
+            quantity: Number(item.quantity),
+            unitCost: Number(item.unitCost),
+            invoicedQuantity: Number(item.invoicedQuantity),
+          });
+        }
+      }
+    }
+
+    // 2. Split each invoice line into the received part (clears GRNI + PPV) and the
+    //    part with no receipt behind it (capitalised into inventory).
+    const allocation = allocateInvoiceToReceipts(
+      allocateHeaderDiscount(
+        invoice.items.map((item) => ({
+          productId: item.productId,
+          quantity: Number(item.quantity),
+          subtotal: Number(item.quantity) * Number(item.unitPrice),
+          discount: Number(item.discount),
+        })),
+        Number(invoice.discount)
+      ),
+      receiptLines
+    );
+
+    const grniTotal = allocation.grniTotal;
+    let ppvTotal = allocation.ppvTotal;
+    // Inventory is the balancing residual so the entry always ties to the invoice total.
+    let inventoryTotal = roundToTwoDecimals(invoiceSubtotal - grniTotal - ppvTotal);
+    if (inventoryTotal < 0) {
+      ppvTotal = roundToTwoDecimals(ppvTotal + inventoryTotal);
+      inventoryTotal = 0;
+    }
+
+    // 3. Increase Supplier Balance (credit liability)
     await tx.supplier.update({
       where: { id: invoice.supplierId },
       data: {
@@ -297,7 +412,7 @@ export async function postPurchaseInvoiceTransaction(
       },
     });
 
-    // 2. Mark invoice as ISSUED
+    // 4. Mark invoice as ISSUED
     const updatedInvoice = await tx.purchaseInvoice.update({
       where: { id: invoiceId },
       data: {
@@ -305,18 +420,47 @@ export async function postPurchaseInvoiceTransaction(
       },
     });
 
-    // 3. Post Accounting Journal Entry via centralized posting service
+    // 5. Post Accounting Journal Entry via centralized posting service
     const mappings = await getPostingAccountMappings(tx);
 
-    const purchasePostingLines = [
-      // Dr Inventory Asset (net subtotal)
-      {
+    const purchasePostingLines: PostingLineInput[] = [];
+
+    // Dr Goods Received Not Invoiced (clears the liability the receipt created)
+    if (grniTotal > 0) {
+      purchasePostingLines.push({
+        accountId: mappings.grniAccountId,
+        debit: grniTotal,
+        credit: 0,
+        description: `إقفال بضاعة مستلمة غير مفوترة - فاتورة مورد ${invoice.invoiceNumber}`,
+      });
+    }
+
+    // Dr Inventory Asset (quantity not covered by any receipt)
+    if (inventoryTotal > 0) {
+      purchasePostingLines.push({
         accountId: mappings.inventoryAccountId,
-        debit: invoiceSubtotal,
+        debit: inventoryTotal,
         credit: 0,
         description: `إثبات مشتريات بضائع - فاتورة مورد ${invoice.invoiceNumber}`,
-      },
-    ];
+      });
+    }
+
+    // PPV: debit when the invoice price is above the receipt cost, credit when below
+    if (ppvTotal > 0) {
+      purchasePostingLines.push({
+        accountId: mappings.ppvAccountId,
+        debit: ppvTotal,
+        credit: 0,
+        description: `فرق سعر شراء غير مؤات - فاتورة مورد ${invoice.invoiceNumber}`,
+      });
+    } else if (ppvTotal < 0) {
+      purchasePostingLines.push({
+        accountId: mappings.ppvAccountId,
+        debit: 0,
+        credit: Math.abs(ppvTotal),
+        description: `فرق سعر شراء مؤات - فاتورة مورد ${invoice.invoiceNumber}`,
+      });
+    }
 
     // Dr Input Tax (if tax > 0)
     if (invoiceTax > 0) {
@@ -344,6 +488,18 @@ export async function postPurchaseInvoiceTransaction(
       postedById: userId,
       lines: purchasePostingLines,
     });
+
+    // 6. Record the cleared quantity on the receipt lines
+    for (const line of allocation.lines) {
+      for (const clearing of line.clears) {
+        await tx.goodsReceiptItem.update({
+          where: { id: clearing.receiptItemId },
+          data: {
+            invoicedQuantity: { increment: new Prisma.Decimal(clearing.quantity) },
+          },
+        });
+      }
+    }
 
     return updatedInvoice;
   };

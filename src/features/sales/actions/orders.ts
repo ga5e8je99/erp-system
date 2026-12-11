@@ -7,13 +7,14 @@ import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/rbac";
 import { logAudit } from "@/lib/audit";
 import { Prisma, SalesOrderStatus, SalesInvoiceStatus } from "@prisma/client";
-import { toSafeError } from "@/lib/safe-error";
+import { toDomainErrorMessage, toSafeError } from "@/lib/safe-error";
 import {
   salesOrderSchema,
   type SalesOrderInput,
 } from "../schemas/sales";
 import { calculateDocumentTotals } from "../services/sales-calculations";
 import { getNextSalesDocNumber } from "../services/sales-service";
+import { getOrderFulfilment, remainingToInvoice } from "../services/order-fulfilment";
 
 export type ActionResult<T = unknown> =
   | { ok: true; data: T }
@@ -317,14 +318,21 @@ export async function cancelOrderAction(
   }
 }
 
+/**
+ * Turns the delivered-but-unbilled quantity of a sales order into a draft invoice.
+ *
+ * Goods leave stock through delivery notes, so this only bills what actually shipped:
+ * one invoice line per delivery line still holding unbilled quantity, carrying that
+ * delivery line's cost snapshot for COGS. The order itself rolls to FULFILLED from
+ * delivery, not from invoicing.
+ */
 export async function convertOrderToInvoiceAction(params: {
   orderId: string;
-  warehouseId: string;
   dueDate?: string;
 }): Promise<ActionResult<{ invoiceId: string; invoiceNumber: string }>> {
   try {
     const { user: currentUser } = await requirePermission("sales.invoice.create");
-    const { orderId, warehouseId, dueDate } = params;
+    const { orderId, dueDate } = params;
 
     const order = await db.salesOrder.findUnique({
       where: { id: orderId },
@@ -337,8 +345,83 @@ export async function convertOrderToInvoiceAction(params: {
       return { ok: false, error: "CANNOT_CONVERT_CANCELLED: أمر البيع ملغي" };
     }
 
-    const warehouse = await db.warehouse.findUnique({ where: { id: warehouseId } });
-    if (!warehouse) return { ok: false, error: "WAREHOUSE_NOT_FOUND" };
+    const fulfilment = await getOrderFulfilment(db, orderId);
+
+    const deliveryLines = await db.deliveryNoteItem.findMany({
+      where: { deliveryNote: { orderId } },
+      include: {
+        invoiceItems: {
+          include: { invoice: { select: { status: true } } },
+        },
+      },
+      orderBy: { createdAt: "asc" },
+    });
+
+    const invoiceLines: Array<{
+      orderItemId: string;
+      deliveryNoteItemId: string;
+      productId: string;
+      quantity: number;
+      unitPrice: number;
+      discount: number;
+      taxRate: number;
+    }> = [];
+
+    for (const orderItem of order.items) {
+      const state = fulfilment.get(orderItem.id);
+      if (!state) continue;
+
+      let remaining = remainingToInvoice(state);
+      if (remaining <= 0.009) continue;
+
+      const orderedQty = Number(orderItem.quantity);
+      const lineDiscountPerUnit =
+        orderedQty > 0 ? Number(orderItem.discount) / orderedQty : 0;
+
+      for (const deliveryLine of deliveryLines) {
+        if (deliveryLine.orderItemId !== orderItem.id) continue;
+        if (remaining <= 0.009) break;
+
+        const billedQty = deliveryLine.invoiceItems
+          .filter((line) => line.invoice.status !== SalesInvoiceStatus.VOID)
+          .reduce((sum, line) => sum + Number(line.quantity), 0);
+
+        const available = Number(deliveryLine.quantity) - billedQty;
+        if (available <= 0.009) continue;
+
+        const take = Math.min(available, remaining);
+        const quantity = Math.round(take * 100) / 100;
+
+        invoiceLines.push({
+          orderItemId: orderItem.id,
+          deliveryNoteItemId: deliveryLine.id,
+          productId: orderItem.productId,
+          quantity,
+          unitPrice: Number(orderItem.unitPrice),
+          discount: Math.round(quantity * lineDiscountPerUnit * 100) / 100,
+          taxRate: Number(orderItem.taxRate),
+        });
+
+        remaining -= take;
+      }
+    }
+
+    if (invoiceLines.length === 0) {
+      return {
+        ok: false,
+        error:
+          "NOTHING_DELIVERED_TO_INVOICE: لا توجد كميات مسلمة غير مفوترة في هذا الأمر. أنشئ إشعار تسليم أولاً.",
+      };
+    }
+
+    const calc = calculateDocumentTotals({
+      items: invoiceLines.map((line) => ({
+        quantity: line.quantity,
+        unitPrice: line.unitPrice,
+        discount: line.discount,
+        taxRate: line.taxRate,
+      })),
+    });
 
     const companySettings = await db.companySettings.findFirst();
 
@@ -354,7 +437,7 @@ export async function convertOrderToInvoiceAction(params: {
         ? new Date(dueDate)
         : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // 30 days default
 
-      const createdInvoice = await tx.salesInvoice.create({
+      return tx.salesInvoice.create({
         data: {
           invoiceNumber,
           customerId: order.customerId,
@@ -362,33 +445,30 @@ export async function convertOrderToInvoiceAction(params: {
           issueDate,
           dueDate: invoiceDueDate,
           status: SalesInvoiceStatus.DRAFT,
-          subtotal: order.subtotal,
-          discount: new Prisma.Decimal(0),
-          tax: order.tax,
-          total: order.total,
+          subtotal: new Prisma.Decimal(calc.subtotal),
+          discount: new Prisma.Decimal(calc.totalDiscount),
+          tax: new Prisma.Decimal(calc.tax),
+          total: new Prisma.Decimal(calc.total),
           paidAmount: new Prisma.Decimal(0),
-          notes: `تم إنشاء الفاتورة من أمر البيع ${order.orderNumber}`,
+          notes: `فاتورة للكميات المسلمة من أمر البيع ${order.orderNumber}`,
           items: {
-            create: order.items.map((item) => ({
-              productId: item.productId,
-              quantity: item.quantity,
-              unitPrice: item.unitPrice,
-              discount: item.discount,
-              taxRate: item.taxRate,
-              taxAmount: item.taxAmount,
-              total: item.total,
-            })),
+            create: invoiceLines.map((line, idx) => {
+              const lineCalc = calc.items[idx];
+              return {
+                productId: line.productId,
+                orderItemId: line.orderItemId,
+                deliveryNoteItemId: line.deliveryNoteItemId,
+                quantity: new Prisma.Decimal(line.quantity),
+                unitPrice: new Prisma.Decimal(line.unitPrice),
+                discount: new Prisma.Decimal(line.discount),
+                taxRate: new Prisma.Decimal(line.taxRate),
+                taxAmount: new Prisma.Decimal(lineCalc?.taxAmount || 0),
+                total: new Prisma.Decimal(lineCalc?.total || 0),
+              };
+            }),
           },
         },
       });
-
-      // Update order status to FULFILLED
-      await tx.salesOrder.update({
-        where: { id: orderId },
-        data: { status: SalesOrderStatus.FULFILLED },
-      });
-
-      return createdInvoice;
     });
 
     await logAudit({
@@ -400,6 +480,12 @@ export async function convertOrderToInvoiceAction(params: {
         invoiceNumber: invoice.invoiceNumber,
         orderId,
         orderNumber: order.orderNumber,
+        total: calc.total,
+        lines: invoiceLines.map((line) => ({
+          orderItemId: line.orderItemId,
+          deliveryNoteItemId: line.deliveryNoteItemId,
+          quantity: line.quantity,
+        })),
       },
     });
 
@@ -415,10 +501,11 @@ export async function convertOrderToInvoiceAction(params: {
     logger.error({ err: error }, "convertOrderToInvoiceAction error:");
     return {
       ok: false,
-      error: toSafeError(error, "INTERNAL_ERROR"),
+      error: toDomainErrorMessage(error) ?? toSafeError(error, "INTERNAL_ERROR"),
     };
   }
 }
+
 
 export async function deleteOrderAction(
   id: string

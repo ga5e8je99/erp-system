@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Cairo, Inter } from "next/font/google";
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
@@ -8,6 +8,7 @@ import { Toaster } from "sonner";
 import { routing, type Locale } from "@/i18n/routing";
 import { AuthSessionProvider } from "@/components/shared/auth-session-provider";
 import { ThemeProvider } from "@/components/shared/theme-provider";
+import { brandMetadata, brandViewport, brandThemeCss } from "@/branding";
 import "@/app/globals.css";
 
 const cairo = Cairo({
@@ -24,21 +25,9 @@ const inter = Inter({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "Masar ERP - مسار",
-  description: "Enterprise Resource Planning for Trading & Distribution",
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: "black-translucent",
-    title: "Masar ERP",
-  },
-};
-
-export const viewport = {
-  themeColor: "#0F766E",
-  width: "device-width",
-  initialScale: 1,
-};
+// Title, description, icons and PWA metadata all come from src/branding.
+export const metadata: Metadata = brandMetadata();
+export const viewport: Viewport = brandViewport();
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -77,6 +66,11 @@ export default async function LocaleLayout({
       <body
         className={`${activeFont.className} min-h-screen bg-background text-foreground antialiased`}
       >
+        {/* Brand accent colours. Overrides the defaults in globals.css. */}
+        <style
+          nonce={nonce}
+          dangerouslySetInnerHTML={{ __html: brandThemeCss() }}
+        />
         <ThemeProvider
           attribute="class"
           defaultTheme="system"

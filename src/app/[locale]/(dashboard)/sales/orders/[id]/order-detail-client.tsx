@@ -13,6 +13,7 @@ import {
   XCircle,
   FileText,
   Building,
+  Truck,
 } from "lucide-react";
 import { SalesOrderStatus } from "@prisma/client";
 import { Button } from "@/components/ui/button";
@@ -27,15 +28,8 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Label } from "@/components/ui/label";
 import { OrderFormDialog } from "@/features/sales/components/order-form-dialog";
+import { DeliveryNoteDialog } from "@/features/sales/components/delivery-note-dialog";
 import {
   confirmOrderAction,
   cancelOrderAction,
@@ -57,12 +51,14 @@ export function OrderDetailClient({ order, warehouses }: OrderDetailClientProps)
   const [confirmOpen, setConfirmOpen] = React.useState(false);
   const [cancelOpen, setCancelOpen] = React.useState(false);
   const [convertOpen, setConvertOpen] = React.useState(false);
-  const [selectedWarehouseId, setSelectedWarehouseId] = React.useState(warehouses[0]?.id || "");
+  const [deliveryOpen, setDeliveryOpen] = React.useState(false);
   const [isProcessing, setIsProcessing] = React.useState(false);
 
   const isDraft = order.status === SalesOrderStatus.DRAFT;
-  const isConfirmed = order.status === SalesOrderStatus.CONFIRMED;
   const canCancel = order.status !== SalesOrderStatus.FULFILLED && order.status !== SalesOrderStatus.CANCELLED;
+  const hasRemainingToDeliver = order.items.some((item) => item.remainingToDeliver > 0.009);
+  const hasRemainingToInvoice = order.items.some((item) => item.remainingToInvoice > 0.009);
+  const canDeliver = !isDraft && canCancel && hasRemainingToDeliver;
 
   const handleConfirm = async () => {
     setIsProcessing(true);
@@ -101,15 +97,10 @@ export function OrderDetailClient({ order, warehouses }: OrderDetailClientProps)
   };
 
   const handleConvertToInvoice = async () => {
-    if (!selectedWarehouseId) {
-      toast.error("يرجى اختيار مستودع الصرف");
-      return;
-    }
     setIsProcessing(true);
     try {
       const res = await convertOrderToInvoiceAction({
         orderId: order.id,
-        warehouseId: selectedWarehouseId,
       });
       if (res.ok) {
         toast.success(`تم إنشاء فاتورة المبيعات بنجاح برقم ${res.data.invoiceNumber}`);
@@ -174,9 +165,21 @@ export function OrderDetailClient({ order, warehouses }: OrderDetailClientProps)
             </Button>
           )}
 
-          {(isConfirmed || isDraft) && (
+          {canDeliver && (
             <Button
               size="sm"
+              onClick={() => setDeliveryOpen(true)}
+              className="flex items-center gap-1.5"
+            >
+              <Truck className="h-4 w-4" />
+              <span>{t("createDeliveryNote")}</span>
+            </Button>
+          )}
+
+          {hasRemainingToInvoice && (
+            <Button
+              size="sm"
+              variant="outline"
               onClick={() => setConvertOpen(true)}
               className="flex items-center gap-1.5"
             >
@@ -275,6 +278,8 @@ export function OrderDetailClient({ order, warehouses }: OrderDetailClientProps)
                   <th className="p-3 text-center w-12">#</th>
                   <th className="p-3 text-start">المنتج / الصنف</th>
                   <th className="p-3 text-center w-24">الكمية</th>
+                  <th className="p-3 text-center w-24">{t("deliveredQty")}</th>
+                  <th className="p-3 text-center w-24">{t("invoicedQty")}</th>
                   <th className="p-3 text-end w-32">سعر الوحدة</th>
                   <th className="p-3 text-center w-24">الضريبة</th>
                   <th className="p-3 text-end w-32">قيمة الضريبة</th>
@@ -295,6 +300,12 @@ export function OrderDetailClient({ order, warehouses }: OrderDetailClientProps)
                     </td>
                     <td className="p-3 text-center font-mono font-medium">
                       {item.quantity} {item.product.unit?.symbol || ""}
+                    </td>
+                    <td className="p-3 text-center font-mono">
+                      {item.deliveredQuantity}
+                    </td>
+                    <td className="p-3 text-center font-mono">
+                      {item.invoicedQuantity}
                     </td>
                     <td className="p-3 text-end font-mono">
                       {item.unitPrice.toLocaleString(undefined, { minimumFractionDigits: 2 })} ر.س
@@ -346,6 +357,37 @@ export function OrderDetailClient({ order, warehouses }: OrderDetailClientProps)
           </div>
         </CardContent>
       </Card>
+
+      {/* Delivery Notes */}
+      {order.deliveryNotes.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base flex items-center gap-2">
+              <Truck className="h-4 w-4" />
+              <span>{t("deliveryNotesTitle")}</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="divide-y rounded-md border">
+              {order.deliveryNotes.map((note) => (
+                <div key={note.id} className="flex items-center justify-between p-3">
+                  <div>
+                    <span className="font-mono font-medium">{note.noteNumber}</span>
+                    <span className="text-xs text-muted-foreground ms-2">
+                      {new Date(note.deliveryDate).toLocaleDateString("ar-EG")} -{" "}
+                      {note.warehouse.name}
+                    </span>
+                  </div>
+                  <span className="font-mono text-xs text-muted-foreground">
+                    {note.items.reduce((sum, line) => sum + Number(line.quantity), 0)}{" "}
+                    {t("deliveryUnits")}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Linked Invoices */}
       {order.invoices.length > 0 && (
@@ -410,30 +452,12 @@ export function OrderDetailClient({ order, warehouses }: OrderDetailClientProps)
           <DialogHeader>
             <DialogTitle>{t("convertToInvoice")}</DialogTitle>
             <DialogDescription>
-              إنشاء فاتورة مبيعات جديدة مرتبطة بأمر البيع {order.orderNumber}.
-              يرجى اختيار مستودع الصرف:
+              {t("convertDialogDescription", { orderNumber: order.orderNumber })}
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-3 py-2">
-            <Label htmlFor="order-dispatch-warehouse">مستودع الصرف *</Label>
-            <Select
-              value={selectedWarehouseId}
-              onValueChange={(val) => {
-                if (val) setSelectedWarehouseId(val);
-              }}
-            >
-              <SelectTrigger id="order-dispatch-warehouse">
-                <SelectValue placeholder="اختر مستودع الصرف..." />
-              </SelectTrigger>
-              <SelectContent>
-                {warehouses.map((w) => (
-                  <SelectItem key={w.id} value={w.id}>
-                    {w.name} ({w.code})
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          <div className="space-y-2 py-2 text-xs text-muted-foreground">
+            <p>{t("convertDialogHint")}</p>
           </div>
 
           <DialogFooter className="gap-2 sm:gap-0">
@@ -451,6 +475,15 @@ export function OrderDetailClient({ order, warehouses }: OrderDetailClientProps)
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Delivery Note Dialog */}
+      <DeliveryNoteDialog
+        open={deliveryOpen}
+        onOpenChange={setDeliveryOpen}
+        order={order}
+        warehouses={warehouses}
+        onSuccess={() => router.refresh()}
+      />
 
       {/* Edit Order Dialog */}
       <OrderFormDialog

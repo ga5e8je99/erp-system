@@ -303,6 +303,7 @@
     "returns": "Sales Returns",
     "receipts": "Goods Receipts",
     "periods": "Periods",
+    "deliveries": "Delivery Notes",
     "crm": "CRM",
     "pipeline": "Pipeline",
     "leads": "Leads",
@@ -533,7 +534,9 @@
         "OUT": "Outbound (OUT)",
         "TRANSFER": "Transfer",
         "ADJUSTMENT": "Adjustment"
-      }
+      },
+      "unitCost": "Unit cost (snapshot)",
+      "costBackfilled": "backfilled cost"
     },
     "csv": {
       "importTitle": "Import Products from CSV",
@@ -654,7 +657,31 @@
         "CONFIRMED": "Confirmed",
         "FULFILLED": "Fulfilled (Invoiced)",
         "CANCELLED": "Cancelled"
-      }
+      },
+      "createDeliveryNote": "Create Delivery Note",
+      "deliveryDialogDescription": "Record a dispatch against order {orderNumber}. Partial deliveries are allowed and the order closes automatically once every line has shipped in full.",
+      "deliveryWarehouse": "Dispatch warehouse",
+      "deliveryWarehousePlaceholder": "Select the dispatch warehouse...",
+      "deliveryDate": "Delivery date",
+      "deliveryItems": "Delivery lines",
+      "deliveryNotesPlaceholder": "Any notes on the shipment or carrier...",
+      "deliverySubmitting": "Delivering...",
+      "deliveryConfirm": "Confirm delivery",
+      "deliveryCreated": "Delivery note {number} recorded and stock reduced",
+      "deliveryFailed": "Failed to record the delivery note",
+      "deliveryEmptyLines": "Enter a valid delivered quantity for at least one line",
+      "deliveryWarehouseRequired": "Select the dispatch warehouse",
+      "deliveryNotesTitle": "Delivery notes",
+      "deliveryUnits": "units",
+      "orderedQty": "Ordered",
+      "deliveredQty": "Delivered",
+      "invoicedQty": "Invoiced",
+      "remainingQty": "Remaining",
+      "deliverNowQty": "Deliver now",
+      "product": "Product",
+      "cancel": "Cancel",
+      "convertDialogDescription": "Create an invoice for the delivered, unbilled quantity of order {orderNumber}. Goods already left stock through delivery notes, so stock is not reduced again.",
+      "convertDialogHint": "Only delivered quantity can be invoiced. Create a delivery note first if nothing has shipped yet."
     },
     "invoices": {
       "title": "Sales Invoices",
@@ -781,6 +808,18 @@
       "draftNotice": "This document is in draft mode. It has not affected warehouse stock or financial ledgers.",
       "issuedImmutable": "This document is issued and posted. It can only be adjusted via a credit note or void.",
       "confirmVoid": "Are you sure you want to void this invoice? Reversing accounting entries will be posted and stock restored."
+    },
+    "deliveries": {
+      "title": "Delivery Notes",
+      "subtitle": "Track goods dispatched against sales orders and the stock it moves",
+      "noteNumber": "Note number",
+      "orderNumber": "Sales order",
+      "customer": "Customer",
+      "warehouse": "Warehouse",
+      "deliveryDate": "Delivery date",
+      "deliveredQty": "Delivered quantity",
+      "searchPlaceholder": "Search by note number, customer or order...",
+      "raisedFromOrders": "Delivery notes are raised from the sales order page"
     }
   },
   "purchasing": {
@@ -881,7 +920,13 @@
       "lineItems": "Invoice Line Items",
       "notes": "Notes",
       "details": "Invoice Details",
-      "searchPlaceholder": "Search by invoice number or supplier..."
+      "searchPlaceholder": "Search by invoice number or supplier...",
+      "matchedOrder": "Matched purchase order",
+      "noMatchedOrder": "No purchase order",
+      "matchedOrderHint": "Match the invoice to a purchase order to clear Goods Received Not Invoiced and book price variances.",
+      "matchedReceipt": "Matched goods receipt",
+      "noMatchedReceipt": "No goods receipt",
+      "matchedReceiptHint": "With a receipt selected, received quantities are cleared from GRNI and price differences go to PPV."
     },
     "payments": {
       "title": "Supplier Payments",

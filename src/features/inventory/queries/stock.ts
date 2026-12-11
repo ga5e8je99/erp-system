@@ -209,6 +209,8 @@ export async function getMovementLedger(params: GetMovementLedgerParams = {}) {
     items: movements.map((m) => ({
       ...m,
       quantity: Number(m.quantity),
+      unitCost: Number(m.unitCost),
+      costBackfilled: m.costBackfilled,
     })),
     pagination: {
       page,

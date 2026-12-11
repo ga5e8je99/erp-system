@@ -3,11 +3,11 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: masar-migrate
+    container_name: ${APP_SLUG:-masar}-migrate
     restart: "no"
     command: ["migrate"]
     environment:
-      - DATABASE_URL=postgresql://${POSTGRES_USER:-masar_user}:${POSTGRES_PASSWORD:-postgrespassword}@postgres:5432/${POSTGRES_DB:-masar_erp}?schema=public
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-${APP_SLUG:-masar}_user}:${POSTGRES_PASSWORD:-postgrespassword}@postgres:5432/${POSTGRES_DB:-${APP_SLUG:-masar}_erp}?schema=public
     depends_on:
       postgres:
         condition: service_healthy
@@ -16,11 +16,11 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: masar-app
+    container_name: ${APP_SLUG:-masar}-app
     restart: unless-stopped
     environment:
       - NODE_ENV=production
-      - DATABASE_URL=postgresql://${POSTGRES_USER:-masar_user}:${POSTGRES_PASSWORD:-postgrespassword}@postgres:5432/${POSTGRES_DB:-masar_erp}?schema=public
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-${APP_SLUG:-masar}_user}:${POSTGRES_PASSWORD:-postgrespassword}@postgres:5432/${POSTGRES_DB:-${APP_SLUG:-masar}_erp}?schema=public
       - AUTH_SECRET=${AUTH_SECRET}
       - AUTH_TRUST_HOST=${AUTH_TRUST_HOST:-true}
       - NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
@@ -35,7 +35,7 @@ services:
       db-migrate:
         condition: service_completed_successfully
     volumes:
-      - masar_uploads:/app/public/uploads
+      - ${APP_SLUG:-masar}_uploads:/app/public/uploads
     healthcheck:
       test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:3000/api/health || exit 1"]
       interval: 30s
@@ -45,16 +45,16 @@ services:
 
   postgres:
     image: postgres:16-alpine
-    container_name: masar-postgres
+    container_name: ${APP_SLUG:-masar}-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-masar_user}
+      POSTGRES_USER: ${POSTGRES_USER:-${APP_SLUG:-masar}_user}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgrespassword}
-      POSTGRES_DB: ${POSTGRES_DB:-masar_erp}
+      POSTGRES_DB: ${POSTGRES_DB:-${APP_SLUG:-masar}_erp}
     volumes:
-      - masar_pgdata:/var/lib/postgresql/data
+      - ${APP_SLUG:-masar}_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-masar_user} -d ${POSTGRES_DB:-masar_erp}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-${APP_SLUG:-masar}_user} -d ${POSTGRES_DB:-${APP_SLUG:-masar}_erp}"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -63,7 +63,7 @@ services:
   # Activate with: docker compose --profile proxy up -d
   caddy:
     image: caddy:2-alpine
-    container_name: masar-caddy
+    container_name: ${APP_SLUG:-masar}-caddy
     restart: unless-stopped
     profiles:
       - proxy
@@ -77,15 +77,15 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
-      - masar_uploads:/var/www/uploads:ro
+      - ${APP_SLUG:-masar}_uploads:/var/www/uploads:ro
     depends_on:
       app:
         condition: service_healthy
 
 volumes:
-  masar_pgdata:
+  ${APP_SLUG:-masar}_pgdata:
     driver: local
-  masar_uploads:
+  ${APP_SLUG:-masar}_uploads:
     driver: local
   caddy_data:
     driver: local

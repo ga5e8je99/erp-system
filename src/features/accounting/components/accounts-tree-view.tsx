@@ -149,7 +149,7 @@ export function AccountsTreeView({ initialTree }: AccountsTreeViewProps) {
       ASSET: "text-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 dark:text-emerald-300 border-emerald-200",
       LIABILITY: "text-amber-700 bg-amber-50 dark:bg-amber-950/40 dark:text-amber-300 border-amber-200",
       EQUITY: "text-blue-700 bg-blue-50 dark:bg-blue-950/40 dark:text-blue-300 border-blue-200",
-      REVENUE: "text-teal-700 bg-teal-50 dark:bg-teal-950/40 dark:text-teal-300 border-teal-200",
+      REVENUE: "text-primary bg-primary/10 border-primary/25",
       EXPENSE: "text-rose-700 bg-rose-50 dark:bg-rose-950/40 dark:text-rose-300 border-rose-200",
     };
 

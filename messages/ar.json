@@ -303,6 +303,7 @@
     "receipts": "إيصالات الاستلام",
     "returns": "مرتجعات المبيعات",
     "periods": "الفترات المالية",
+    "deliveries": "إشعارات التسليم",
     "crm": "إدارة العملاء",
     "pipeline": "المسار",
     "leads": "العروض المحتملة",
@@ -533,7 +534,9 @@
         "OUT": "منصرف (OUT)",
         "TRANSFER": "تحويل مستودعي",
         "ADJUSTMENT": "تسوية مخزنية"
-      }
+      },
+      "unitCost": "تكلفة الوحدة (لقطة)",
+      "costBackfilled": "تكلفة مُستكملة"
     },
     "csv": {
       "importTitle": "استيراد المنتجات من ملف CSV",
@@ -654,7 +657,31 @@
         "CONFIRMED": "مؤكد",
         "FULFILLED": "منفذ (تمت الفوترة)",
         "CANCELLED": "ملغي"
-      }
+      },
+      "createDeliveryNote": "إنشاء إشعار تسليم",
+      "deliveryDialogDescription": "تسجيل صرف كميات من أمر البيع {orderNumber}. يمكن التسليم على دفعات، ويُغلق الأمر تلقائياً عند اكتمال تسليم كل البنود.",
+      "deliveryWarehouse": "مستودع الصرف",
+      "deliveryWarehousePlaceholder": "اختر مستودع الصرف...",
+      "deliveryDate": "تاريخ التسليم",
+      "deliveryItems": "بنود التسليم",
+      "deliveryNotesPlaceholder": "أي ملاحظات على الشحنة أو الناقل...",
+      "deliverySubmitting": "جاري التسليم...",
+      "deliveryConfirm": "تأكيد التسليم",
+      "deliveryCreated": "تم تسجيل إشعار التسليم {number} وخصم المخزون",
+      "deliveryFailed": "فشل تسجيل إشعار التسليم",
+      "deliveryEmptyLines": "يرجى إدخال كمية تسليم صالحة لبند واحد على الأقل",
+      "deliveryWarehouseRequired": "يرجى اختيار مستودع الصرف",
+      "deliveryNotesTitle": "إشعارات التسليم",
+      "deliveryUnits": "وحدة",
+      "orderedQty": "الكمية المطلوبة",
+      "deliveredQty": "المسلم",
+      "invoicedQty": "المفوتر",
+      "remainingQty": "المتبقي",
+      "deliverNowQty": "الكمية المسلمة الآن",
+      "product": "المنتج / الصنف",
+      "cancel": "إلغاء",
+      "convertDialogDescription": "إنشاء فاتورة مبيعات للكميات المسلمة غير المفوترة من أمر البيع {orderNumber}. البضاعة صُرفت بالفعل عبر إشعارات التسليم ولا يتم خصم مخزون مرة أخرى.",
+      "convertDialogHint": "لا يمكن إصدار فاتورة إلا للكميات المسلمة. أنشئ إشعار تسليم أولاً إذا لم يتم تسليم أي كمية."
     },
     "invoices": {
       "title": "فواتير المبيعات",
@@ -781,6 +808,18 @@
       "draftNotice": "هذا المستند لا يزال في حالة مسودة، ولم يؤثر بعد على المخزون أو الحسابات المالية.",
       "issuedImmutable": "هذا المستند معتمد ومرحل رسمياً، ولا يمكن تعديله إلا عبر إشعار دائن أو إلغاء.",
       "confirmVoid": "هل أنت متأكد من رغبتك في إلغاء هذه الفاتورة؟ سيتم ترحيل قيود عكسية وإعادة البضاعة للمخزن."
+    },
+    "deliveries": {
+      "title": "إشعارات التسليم",
+      "subtitle": "متابعة صرف البضاعة من أوامر البيع وخصم المخزون",
+      "noteNumber": "رقم الإشعار",
+      "orderNumber": "أمر البيع",
+      "customer": "العميل",
+      "warehouse": "المستودع",
+      "deliveryDate": "تاريخ التسليم",
+      "deliveredQty": "الكمية المسلمة",
+      "searchPlaceholder": "بحث برقم الإشعار أو العميل أو أمر البيع...",
+      "raisedFromOrders": "تُنشأ إشعارات التسليم من صفحة أمر البيع"
     }
   },
   "purchasing": {
@@ -881,7 +920,13 @@
       "lineItems": "بنود الفاتورة",
       "notes": "ملاحظات",
       "details": "تفاصيل الفاتورة",
-      "searchPlaceholder": "بحث برقم الفاتورة أو المورد..."
+      "searchPlaceholder": "بحث برقم الفاتورة أو المورد...",
+      "matchedOrder": "أمر الشراء المرتبط",
+      "noMatchedOrder": "بدون أمر شراء",
+      "matchedOrderHint": "اربط الفاتورة بأمر الشراء لإقفال حساب البضاعة المستلمة غير المفوترة واحتساب فروقات الأسعار.",
+      "matchedReceipt": "إيصال الاستلام المرتبط",
+      "noMatchedReceipt": "بدون إيصال استلام",
+      "matchedReceiptHint": "عند اختيار إيصال، تُقفل الكميات المستلمة من حساب GRNI وتُرحّل فروقات الأسعار إلى حساب PPV."
     },
     "payments": {
       "title": "سندات صرف الموردين",

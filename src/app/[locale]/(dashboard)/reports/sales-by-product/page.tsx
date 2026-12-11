@@ -5,7 +5,7 @@ import { SalesByProductView } from "@/features/reports/components/sales-by-produ
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "تقرير المبيعات حسب المنتج | Masar ERP",
+  title: "تقرير المبيعات حسب المنتج",
 };
 
 interface PageProps {

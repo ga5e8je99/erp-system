@@ -42,6 +42,7 @@ import {
   deleteProductAction,
 } from "../actions/products";
 import { formatMoney, toMinorUnits } from "@/lib/money";
+import { brandFile } from "@/branding";
 
 export interface ProductRow {
   id: string;
@@ -463,7 +464,7 @@ export function ProductsTable({
         totalCount={totalCount}
         pageCount={pageCount}
         searchPlaceholder={tCommon("search")}
-        exportFilename="masar_products"
+        exportFilename={brandFile("products")}
         exportData={exportData}
         filterSlot={filterSlot}
       />

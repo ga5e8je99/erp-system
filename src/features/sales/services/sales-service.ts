@@ -10,6 +10,10 @@ import { db } from "@/lib/db";
 import { recordStockMovement } from "@/features/inventory/services/stock-movement";
 import { calculateDocumentTotals } from "./sales-calculations";
 import { postJournalEntry, getPostingAccountMappings } from "@/features/accounting/services/posting";
+import {
+  assertInvoiceWithinDelivered,
+  getOrderFulfilment,
+} from "./order-fulfilment";
 
 export type DbClient = Prisma.TransactionClient | typeof db;
 
@@ -94,9 +98,12 @@ export async function getGlAccount(client: DbClient, code: string) {
  * Issues a draft Sales Invoice:
  * 1. Locks document status to ISSUED
  * 2. Checks Customer Credit Limit
- * 3. Deducts Stock via StockMovement (OUT)
- * 4. Increases Customer Balance
- * 5. Posts double-entry Journal Entry (AR, Revenue, VAT, COGS, Inventory)
+ * 3. Re-checks that the invoice only bills delivered quantity (order-linked invoices)
+ * 4. Deducts Stock via StockMovement (OUT) for goods that were not already dispatched
+ *    by a delivery note
+ * 5. Increases Customer Balance
+ * 6. Posts double-entry Journal Entry (AR, Revenue, VAT, COGS, Inventory), with COGS
+ *    read from the cost snapshot stored on the movement (or on the delivery line)
  */
 export async function issueSalesInvoiceTransaction(
   invoiceId: string,
@@ -113,6 +120,7 @@ export async function issueSalesInvoiceTransaction(
         items: {
           include: {
             product: true,
+            deliveryNoteItem: true,
           },
         },
       },
@@ -140,15 +148,31 @@ export async function issueSalesInvoiceTransaction(
       }
     }
 
-    // 3. Deduct Stock via StockMovement (OUT) for each stock-tracking item
+    // 3. Order-linked invoices may only bill quantity that was actually delivered.
+    if (invoice.orderId) {
+      const fulfilment = await getOrderFulfilment(tx, invoice.orderId, {
+        excludeInvoiceId: invoice.id,
+      });
+      assertInvoiceWithinDelivered(
+        fulfilment,
+        invoice.items.map((item) => ({
+          orderItemId: item.orderItemId,
+          quantity: Number(item.quantity),
+        }))
+      );
+    }
+
+    // 4. Cost of goods from the snapshot taken when the goods left stock.
+    //    Lines already dispatched by a delivery note must not move stock again.
     let totalCogs = 0;
     for (const item of invoice.items) {
       const itemQty = Number(item.quantity);
-      const itemCost = Number(item.product.costPrice);
-      totalCogs += itemQty * itemCost;
+      let itemCost = Number(item.product.costPrice);
 
-      if (item.product.trackStock) {
-        await recordStockMovement(tx, {
+      if (item.deliveryNoteItemId && item.deliveryNoteItem) {
+        itemCost = Number(item.deliveryNoteItem.unitCost);
+      } else if (item.product.trackStock) {
+        const { movement } = await recordStockMovement(tx, {
           productId: item.productId,
           warehouseId,
           type: StockMovementType.OUT,
@@ -158,7 +182,15 @@ export async function issueSalesInvoiceTransaction(
           note: `صرف مبيعات - فاتورة ${invoice.invoiceNumber}`,
           createdById: userId,
         });
+        itemCost = Number(movement.unitCost);
       }
+
+      totalCogs += itemQty * itemCost;
+
+      await tx.salesInvoiceItem.update({
+        where: { id: item.id },
+        data: { unitCost: new Prisma.Decimal(itemCost) },
+      });
     }
 
     // 4. Increase Customer Balance by invoice total
@@ -574,7 +606,20 @@ export async function createSalesReturnTransaction(
       },
     });
 
-    // Re-inward stock & compute COGS
+    // Re-inward stock & compute COGS from the cost snapshot (invoice line first,
+    // then the product's current cost for legacy lines that carry no snapshot).
+    const invoiceSnapshotCosts = new Map<string, number>();
+    if (invoiceId) {
+      const invoiceLines = await tx.salesInvoiceItem.findMany({
+        where: { invoiceId },
+        select: { productId: true, unitCost: true },
+      });
+      for (const line of invoiceLines) {
+        const cost = Number(line.unitCost);
+        if (cost > 0) invoiceSnapshotCosts.set(line.productId, cost);
+      }
+    }
+
     let returnCogs = 0;
     for (const item of items) {
       const product = await tx.product.findUnique({
@@ -582,13 +627,16 @@ export async function createSalesReturnTransaction(
         select: { costPrice: true, trackStock: true },
       });
       if (product) {
-        returnCogs += item.quantity * Number(product.costPrice);
+        const snapshotCost = invoiceSnapshotCosts.get(item.productId);
+        const unitCost = snapshotCost ?? Number(product.costPrice);
+        returnCogs += item.quantity * unitCost;
         if (product.trackStock) {
           await recordStockMovement(tx, {
             productId: item.productId,
             warehouseId,
             type: StockMovementType.IN,
             quantity: item.quantity,
+            unitCost,
             referenceType: "SALES_RETURN",
             referenceId: returnNumber,
             note: `مرتجع مبيعات - سند ${returnNumber}`,
@@ -718,13 +766,17 @@ export async function voidSalesInvoiceTransaction(
     let cogsToReverse = 0;
     for (const item of invoice.items) {
       const qty = Number(item.quantity);
-      cogsToReverse += qty * Number(item.product.costPrice);
+      const snapshotCost = Number(item.unitCost);
+      const unitCost =
+        snapshotCost > 0 ? snapshotCost : Number(item.product.costPrice);
+      cogsToReverse += qty * unitCost;
       if (item.product.trackStock) {
         await recordStockMovement(tx, {
           productId: item.productId,
           warehouseId,
           type: StockMovementType.IN,
           quantity: qty,
+          unitCost,
           referenceType: "VOID_INVOICE",
           referenceId: invoice.invoiceNumber,
           note: `إلغاء فاتورة مبيعات ${invoice.invoiceNumber} - ${reason}`,

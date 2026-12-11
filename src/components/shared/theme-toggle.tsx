@@ -55,7 +55,7 @@ export function ThemeToggle() {
           onClick={() => setTheme("dark")}
           className={theme === "dark" ? "bg-accent font-medium text-accent-foreground" : ""}
         >
-          <Moon className="me-2 h-4 w-4 text-teal-400" />
+          <Moon className="me-2 h-4 w-4 text-primary" />
           <span>{t("dark")}</span>
         </DropdownMenuItem>
         <DropdownMenuItem

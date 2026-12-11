@@ -21,6 +21,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { CurrencyInput } from "@/components/shared/currency-input";
 import { DatePicker } from "@/components/shared/date-picker";
 import { cn } from "@/lib/utils";
+import { brand } from "@/branding";
 
 // 1. Text Input Field
 export interface FormInputFieldProps<
@@ -263,7 +264,7 @@ export function FormCurrencyField<
   name,
   label,
   description,
-  currency = "ر.س",
+  currency = brand.locale.currencySymbol.ar,
   required,
   disabled,
   className,

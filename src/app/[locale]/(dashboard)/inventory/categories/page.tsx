@@ -5,7 +5,7 @@ import { CategoryTree } from "@/features/inventory/components/category-tree";
 import { getCategoriesTree, getCategories } from "@/features/inventory/queries/categories";
 
 export const metadata: Metadata = {
-  title: "تصنيفات المنتجات | Masar ERP",
+  title: "تصنيفات المنتجات",
 };
 
 export default async function CategoriesPage() {

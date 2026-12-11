@@ -6,7 +6,7 @@ import { getStockOverview } from "@/features/inventory/queries/stock";
 import { getWarehouses } from "@/features/inventory/queries/warehouses";
 
 export const metadata: Metadata = {
-  title: "أرصدة المخزون | Masar ERP",
+  title: "أرصدة المخزون",
 };
 
 interface StockPageProps {

@@ -11,7 +11,7 @@ import { AccountSettingsForm } from "@/features/accounting/components/account-se
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("accounting.settings");
   return {
-    title: `${t("title")} | Masar ERP`,
+    title: `${t("title")}`,
     description: t("description"),
   };
 }

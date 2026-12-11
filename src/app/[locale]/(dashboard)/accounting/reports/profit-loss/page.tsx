@@ -7,7 +7,7 @@ import { ProfitLossReportView } from "@/features/accounting/components/profit-lo
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("accounting.reports");
   return {
-    title: `${t("profitLossTitle")} | Masar ERP`,
+    title: `${t("profitLossTitle")}`,
   };
 }
 

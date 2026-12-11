@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { Download, Upload, CheckCircle2, AlertCircle, FileSpreadsheet } from "lucide-react";
 import { productCsvRowSchema, type ProductCsvRow } from "../schemas/inventory";
 import { importProductsCsvAction } from "../actions/products";
+import { brandFile } from "@/branding";
 
 interface ProductCsvImportDialogProps {
   open: boolean;
@@ -150,7 +151,7 @@ export function ProductCsvImportDialog({
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.setAttribute("href", url);
-    link.setAttribute("download", "masar_products_import_template.csv");
+    link.setAttribute("download", brandFile("products_import_template", "csv"));
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

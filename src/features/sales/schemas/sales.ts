@@ -82,6 +82,13 @@ export type SalesOrderInput = z.infer<typeof salesOrderSchema>;
 // SALES INVOICE SCHEMAS
 // ----------------------------------------------------
 
+export const salesInvoiceLineItemSchema = salesLineItemSchema.extend({
+  orderItemId: z.string().optional(),
+  deliveryNoteItemId: z.string().optional(),
+});
+
+export type SalesInvoiceLineItemInput = z.infer<typeof salesInvoiceLineItemSchema>;
+
 export const salesInvoiceSchema = z.object({
   id: z.string().optional(),
   customerId: z.string().min(1, "يرجى تحديد العميل / Customer is required"),
@@ -91,10 +98,33 @@ export const salesInvoiceSchema = z.object({
   dueDate: z.string().min(1, "تاريخ الاستحقاق مطلوب / Due date is required"),
   discount: z.number().min(0, "الخصم الإجمالي يجب ألا يكون سالباً / Overall discount must be >= 0"),
   notes: z.string().trim().optional(),
-  items: z.array(salesLineItemSchema).min(1, "يجب إضافة بند واحد على الأقل / At least one line item required"),
+  items: z.array(salesInvoiceLineItemSchema).min(1, "يجب إضافة بند واحد على الأقل / At least one line item required"),
 });
 
 export type SalesInvoiceInput = z.infer<typeof salesInvoiceSchema>;
+
+// ----------------------------------------------------
+// DELIVERY NOTE SCHEMAS
+// ----------------------------------------------------
+
+export const deliveryNoteLineSchema = z.object({
+  orderItemId: z.string().min(1, "بند أمر البيع مطلوب / Order line is required"),
+  quantity: z
+    .number()
+    .positive("الكمية المسلمة يجب أن تكون أكبر من صفر / Delivered quantity must be > 0"),
+});
+
+export const deliveryNoteSchema = z.object({
+  orderId: z.string().min(1, "أمر البيع مطلوب / Sales order is required"),
+  warehouseId: z.string().min(1, "مستودع الصرف مطلوب / Dispatch warehouse is required"),
+  deliveryDate: z.string().optional(),
+  notes: z.string().trim().optional(),
+  items: z
+    .array(deliveryNoteLineSchema)
+    .min(1, "يجب إضافة بند تسليم واحد على الأقل / At least one delivery line is required"),
+});
+
+export type DeliveryNoteInput = z.infer<typeof deliveryNoteSchema>;
 
 // ----------------------------------------------------
 // CUSTOMER PAYMENT SCHEMAS

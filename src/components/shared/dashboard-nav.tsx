@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Link, usePathname } from "@/i18n/routing";
+import { BrandLogo } from "@/branding/brand-logo";
 import { signOut } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -18,7 +19,6 @@ import {
   Shield,
   Settings,
   LogOut,
-  Building2,
   Languages,
 } from "lucide-react";
 
@@ -135,7 +135,7 @@ export function DashboardNav({ user, currentLocale }: DashboardNavProps) {
       {/* Brand Header */}
       <div className="flex h-16 items-center gap-3 border-b px-6">
         <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
-          <Building2 className="h-5 w-5" />
+          <BrandLogo size={20} />
         </div>
         <div className="flex flex-col">
           <span className="font-bold text-sm tracking-tight">{tCommon("appName")}</span>

@@ -42,6 +42,7 @@ import { ErrorState } from "@/components/shared/error-state";
 import { DataTable } from "@/components/shared/data-table";
 import { LineItemsEditor, type LineItem } from "@/components/shared/line-items-editor";
 import { formatMoney } from "@/lib/money";
+import { brand, brandFile } from "@/branding";
 
 interface DemoOrder {
   id: string;
@@ -110,7 +111,7 @@ export function DesignSystemView() {
 
   const form = useForm<DemoFormValues>({
     defaultValues: {
-      customerName: "شركة المسار التجاري",
+      customerName: brand.company.name.ar,
       creditLimit: 5000000, // 50,000.00 SAR
       startDate: new Date(),
       taxExempt: false,
@@ -631,7 +632,7 @@ export function DesignSystemView() {
           columns={columns}
           data={DEMO_ORDERS}
           totalCount={DEMO_ORDERS.length}
-          exportFilename="masar-demo-orders"
+          exportFilename={brandFile("demo_orders")}
           searchPlaceholder="بحث في رقم الأمر أو اسم العميل..."
           bulkActions={(selected) => (
             <Button

@@ -155,6 +155,9 @@ model User {
   employee     Employee?
   notifications Notification[]
 
+  crmLeads         CrmLead[]
+  crmOpportunities CrmOpportunity[]
+  crmActivities    CrmActivity[]
   @@index([email])
   @@index([roleId])
   @@index([deletedAt])
@@ -478,6 +481,9 @@ model Customer {
   payments    CustomerPayment[]
   returns     SalesReturn[]
 
+  contacts          CrmContact[]
+  opportunities     CrmOpportunity[]
+  convertedFromLead CrmLead?          @relation("CrmLeadConvertedCustomer")
   @@index([code])
   @@index([name])
   @@index([deletedAt])
@@ -501,6 +507,8 @@ model SalesQuotation {
   items           SalesQuotationItem[]
   orders          SalesOrder[]
 
+  opportunityId String?
+  opportunity   CrmOpportunity?      @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
   @@index([quotationNumber])
   @@index([customerId])
   @@index([status])
@@ -1307,4 +1315,131 @@ model Notification {
   @@index([userId, isRead])
   @@index([type])
   @@index([createdAt])
+}
+
+enum CrmLeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  CONVERTED
+  DISQUALIFIED
+}
+
+enum CrmLeadSource {
+  WEBSITE
+  REFERRAL
+  COLD_CALL
+  EXHIBITION
+  SOCIAL
+  PARTNER
+  OTHER
+}
+
+enum CrmOpportunityStage {
+  QUALIFICATION
+  PROPOSAL
+  NEGOTIATION
+  WON
+  LOST
+}
+
+enum CrmActivityType {
+  NOTE
+  CALL
+  MEETING
+  STAGE_CHANGE
+  CONVERSION
+  QUOTE
+}
+
+model CrmLead {
+  id                  String        @id @default(cuid())
+  name                String
+  company             String?
+  email               String?
+  phone               String?
+  source              CrmLeadSource @default(OTHER)
+  status              CrmLeadStatus @default(NEW)
+  estimatedValue      Decimal       @default(0.00) @db.Decimal(15, 2)
+  notes               String?
+  ownerId             String?
+  convertedCustomerId String?       @unique
+  convertedAt         DateTime?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+  deletedAt           DateTime?
+
+  owner                User?           @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  convertedCustomer    Customer?       @relation("CrmLeadConvertedCustomer", fields: [convertedCustomerId], references: [id], onDelete: SetNull)
+  convertedOpportunity CrmOpportunity? @relation("CrmLeadConvertedOpportunity")
+
+  @@index([status])
+  @@index([source])
+  @@index([ownerId])
+  @@index([deletedAt])
+  @@index([status, createdAt])
+}
+
+model CrmContact {
+  id         String   @id @default(cuid())
+  customerId String
+  name       String
+  jobTitle   String?
+  email      String?
+  phone      String?
+  isPrimary  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  customer      Customer         @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  opportunities CrmOpportunity[]
+
+  @@index([customerId])
+  @@index([name])
+}
+
+model CrmOpportunity {
+  id                String              @id @default(cuid())
+  title             String
+  customerId        String
+  contactId         String?
+  leadId            String?             @unique
+  stage             CrmOpportunityStage @default(QUALIFICATION)
+  value             Decimal             @default(0.00) @db.Decimal(15, 2)
+  probability       Int                 @default(10)
+  expectedCloseDate DateTime?
+  ownerId           String?
+  lostReason        String?
+  closedAt          DateTime?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  customer   Customer         @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  contact    CrmContact?      @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  lead       CrmLead?         @relation("CrmLeadConvertedOpportunity", fields: [leadId], references: [id], onDelete: SetNull)
+  owner      User?            @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  activities CrmActivity[]
+  quotations SalesQuotation[]
+
+  @@index([stage])
+  @@index([customerId])
+  @@index([ownerId])
+  @@index([expectedCloseDate])
+  @@index([stage, expectedCloseDate])
+}
+
+model CrmActivity {
+  id            String          @id @default(cuid())
+  opportunityId String
+  type          CrmActivityType
+  subject       String?
+  body          String?
+  userId        String?
+  createdAt     DateTime        @default(now())
+
+  opportunity CrmOpportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  user        User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([opportunityId, createdAt])
+  @@index([type])
 }

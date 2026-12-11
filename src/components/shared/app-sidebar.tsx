@@ -18,6 +18,7 @@ import {
   BarChart3,
   Settings,
   History,
+  Target,
 } from "lucide-react";
 import {
   Sidebar,
@@ -78,6 +79,11 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
       );
     }
 
+    // CRM spans two keys: a user may see the pipeline, the leads, or both.
+    if (permission === "crm.view") {
+      return hasPerm("crm.lead.view") || hasPerm("crm.opportunity.view");
+    }
+
     if (permission === "auth.audit.view") {
       return (
         hasPerm("auth.user.manage") ||
@@ -124,6 +130,16 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
         { titleKey: "adjustments", href: "/inventory/adjustments", permission: "inventory.stock.adjust" },
         { titleKey: "transfers", href: "/inventory/transfers", permission: "inventory.stock.transfer" },
         { titleKey: "movements", href: "/inventory/movements", permission: "inventory.product.view" },
+      ],
+    },
+    {
+      titleKey: "crm",
+      icon: Target,
+      permission: "crm.view",
+      items: [
+        { titleKey: "pipeline", href: "/crm", permission: "crm.opportunity.view" },
+        { titleKey: "leads", href: "/crm/leads", permission: "crm.lead.view" },
+        { titleKey: "opportunities", href: "/crm/opportunities", permission: "crm.opportunity.view" },
       ],
     },
     {

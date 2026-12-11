@@ -24,6 +24,7 @@ export const PERMISSION_AREA_ORDER = [
   "auth",
   "settings",
   "inventory",
+  "crm",
   "sales",
   "purchasing",
   "accounting",

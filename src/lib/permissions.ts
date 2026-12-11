@@ -32,6 +32,11 @@ export const PERMISSIONS = [
   { key: "inventory.warehouse.manage", module: "inventory", description: "Manage warehouses and locations" },
   { key: "inventory.stock.adjust", module: "inventory", description: "Perform stock adjustments" },
   { key: "inventory.stock.transfer", module: "inventory", description: "Transfer stock between warehouses" },
+  // crm
+  { key: "crm.lead.view", module: "crm", description: "View leads and the sales pipeline" },
+  { key: "crm.lead.manage", module: "crm", description: "Create, edit, qualify and convert leads" },
+  { key: "crm.opportunity.view", module: "crm", description: "View opportunities and their activity" },
+  { key: "crm.opportunity.manage", module: "crm", description: "Create and edit opportunities, move stages, log activity" },
   // sales
   { key: "sales.customer.view", module: "sales", description: "View customer profiles and list" },
   { key: "sales.customer.manage", module: "sales", description: "Create and edit customer records" },

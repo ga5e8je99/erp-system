@@ -10,7 +10,7 @@ describe("Permission key source of truth", () => {
   it("defines every seeded key exactly once", () => {
     const keys = PERMISSIONS.map((p) => p.key);
     expect(new Set(keys).size).toBe(keys.length);
-    expect(keys.length).toBe(56);
+    expect(keys.length).toBe(60);
   });
 
   it("exposes the same keys through PERMISSION_KEYS, in order", () => {
@@ -36,6 +36,18 @@ describe("Permission key source of truth", () => {
       expect(permission.module.trim().length).toBeGreaterThan(0);
       expect(permission.description.trim().length).toBeGreaterThan(0);
     }
+  });
+
+  it("exposes the CRM keys the sales chain starts from", () => {
+    const keys = PERMISSION_KEYS as readonly string[];
+    expect(keys).toEqual(
+      expect.arrayContaining([
+        "crm.lead.view",
+        "crm.lead.manage",
+        "crm.opportunity.view",
+        "crm.opportunity.manage",
+      ])
+    );
   });
 
   it("keeps the five purchasing keys that were missing from the old union", () => {

@@ -47,6 +47,12 @@ interface QuotationFormDialogProps {
       taxRate: number;
     }[];
   } | null;
+  /**
+   * Set when the quote is raised from a CRM opportunity. The customer is then
+   * fixed to the deal's customer, and the quote is linked to the deal.
+   */
+  opportunityId?: string;
+  lockedCustomer?: { id: string; name: string; code?: string };
   onSuccess?: () => void;
 }
 
@@ -54,6 +60,8 @@ export function QuotationFormDialog({
   open,
   onOpenChange,
   quotation,
+  opportunityId,
+  lockedCustomer,
   onSuccess,
 }: QuotationFormDialogProps) {
   const t = useTranslations("sales.quotations");
@@ -87,11 +95,19 @@ export function QuotationFormDialog({
 
   React.useEffect(() => {
     if (open) {
-      setCustomerId(quotation?.customerId || "");
+      const fixedCustomerId = quotation?.customerId || lockedCustomer?.id || "";
+      setCustomerId(fixedCustomerId);
       setCustomerOption(
         quotation?.customer
           ? { value: quotation.customer.id, label: quotation.customer.name }
-          : undefined
+          : lockedCustomer
+            ? {
+                value: lockedCustomer.id,
+                label: lockedCustomer.code
+                  ? `${lockedCustomer.name} (${lockedCustomer.code})`
+                  : lockedCustomer.name,
+              }
+            : undefined
       );
       setIssueDate(
         quotation?.issueDate
@@ -123,7 +139,7 @@ export function QuotationFormDialog({
         setItems([]);
       }
     }
-  }, [open, quotation]);
+  }, [open, quotation, lockedCustomer]);
 
   const loadCustomerOptions = React.useCallback(
     async (query: string): Promise<ComboboxOption[]> => {
@@ -170,6 +186,7 @@ export function QuotationFormDialog({
     try {
       const payload = {
         customerId,
+        opportunityId,
         issueDate,
         expiryDate: expiryDate || undefined,
         notes: notes || undefined,
@@ -253,16 +270,22 @@ export function QuotationFormDialog({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="space-y-1.5 sm:col-span-1">
               <Label htmlFor="customer-select">{t("customer")} *</Label>
-              <ComboboxAsync
-                value={customerId}
-                onChange={(val, opt) => {
-                  setCustomerId(val);
-                  setCustomerOption(opt);
-                }}
-                loadOptions={loadCustomerOptions}
-                placeholder="اختر العميل..."
-                initialOption={customerOption}
-              />
+              {lockedCustomer ? (
+                <div className="flex h-9 items-center rounded-md border border-input bg-muted/40 px-3 text-sm">
+                  {customerOption?.label || lockedCustomer.name}
+                </div>
+              ) : (
+                <ComboboxAsync
+                  value={customerId}
+                  onChange={(val, opt) => {
+                    setCustomerId(val);
+                    setCustomerOption(opt);
+                  }}
+                  loadOptions={loadCustomerOptions}
+                  placeholder="اختر العميل..."
+                  initialOption={customerOption}
+                />
+              )}
             </div>
 
             <div className="space-y-1.5">

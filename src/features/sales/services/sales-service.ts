@@ -1,4 +1,11 @@
-import { Prisma, SalesInvoiceStatus, StockMovementType, PaymentMethod } from "@prisma/client";
+import {
+  Prisma,
+  SalesInvoiceStatus,
+  SalesOrderStatus,
+  SalesQuotationStatus,
+  StockMovementType,
+  PaymentMethod,
+} from "@prisma/client";
 import { db } from "@/lib/db";
 import { recordStockMovement } from "@/features/inventory/services/stock-movement";
 import { calculateDocumentTotals } from "./sales-calculations";
@@ -267,6 +274,94 @@ export async function issueSalesInvoiceTransaction(
   };
 
   if (client && "salesInvoice" in client && !("$transaction" in client)) {
+    return runner(client as Prisma.TransactionClient);
+  }
+
+  return db.$transaction(async (tx) => runner(tx));
+}
+
+/**
+ * Converts an accepted quotation into a sales order.
+ *
+ * This is the single implementation behind both the sales screen's convert
+ * button and the CRM opportunity screen: the order it creates is a real
+ * `SalesOrder` with the quotation's customer, lines, discount and tax carried
+ * over, numbered from the same atomic sequence as a hand-entered order. The
+ * quotation is marked ACCEPTED so it cannot be converted twice.
+ */
+export async function convertQuotationToOrderTransaction(
+  quotationId: string,
+  client?: DbClient
+) {
+  const runner = async (tx: Prisma.TransactionClient) => {
+    const quotation = await tx.salesQuotation.findUnique({
+      where: { id: quotationId },
+      include: {
+        items: true,
+        orders: { select: { id: true, orderNumber: true } },
+      },
+    });
+
+    if (!quotation) {
+      throw new Error("QUOTATION_NOT_FOUND: عرض السعر غير موجود");
+    }
+
+    if (
+      quotation.status === SalesQuotationStatus.REJECTED ||
+      quotation.status === SalesQuotationStatus.EXPIRED
+    ) {
+      throw new Error("INVALID_STATUS: لا يمكن تحويل عرض أسعار ملغي أو مرفوض");
+    }
+
+    if (quotation.orders.length > 0) {
+      throw new Error(
+        `QUOTATION_ALREADY_CONVERTED: تم تحويل عرض السعر ${quotation.quotationNumber} إلى أمر بيع بالفعل`
+      );
+    }
+
+    const companySettings = await tx.companySettings.findFirst();
+    const orderNumber = await getNextSalesDocNumber(
+      tx,
+      "SO",
+      companySettings?.orderPrefix || "SO"
+    );
+
+    const order = await tx.salesOrder.create({
+      data: {
+        orderNumber,
+        customerId: quotation.customerId,
+        quotationId: quotation.id,
+        issueDate: new Date(),
+        status: SalesOrderStatus.DRAFT,
+        subtotal: quotation.subtotal,
+        tax: quotation.tax,
+        total: quotation.total,
+        notes: quotation.notes
+          ? `من عرض سعر ${quotation.quotationNumber}: ${quotation.notes}`
+          : `من عرض سعر ${quotation.quotationNumber}`,
+        items: {
+          create: quotation.items.map((item) => ({
+            productId: item.productId,
+            quantity: item.quantity,
+            unitPrice: item.unitPrice,
+            discount: item.discount,
+            taxRate: item.taxRate,
+            taxAmount: item.taxAmount,
+            total: item.total,
+          })),
+        },
+      },
+    });
+
+    await tx.salesQuotation.update({
+      where: { id: quotation.id },
+      data: { status: SalesQuotationStatus.ACCEPTED },
+    });
+
+    return { order, quotation };
+  };
+
+  if (client && "salesQuotation" in client && !("$transaction" in client)) {
     return runner(client as Prisma.TransactionClient);
   }
 

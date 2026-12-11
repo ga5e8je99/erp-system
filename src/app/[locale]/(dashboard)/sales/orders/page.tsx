@@ -2,7 +2,6 @@ import { getTranslations } from "next-intl/server";
 import { requirePermission } from "@/lib/rbac";
 import { PageHeader } from "@/components/shared/page-header";
 import { getOrders } from "@/features/sales/queries/orders";
-import { getWarehousesForSelect } from "@/features/inventory/queries/warehouses";
 import { OrdersTable } from "@/features/sales/components/orders-table";
 import { SalesOrderStatus } from "@prisma/client";
 
@@ -25,10 +24,7 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
   const search = resolvedParams.search;
   const status = resolvedParams.status as SalesOrderStatus | "all" | undefined;
 
-  const [ordersResult, warehouses] = await Promise.all([
-    getOrders({ page, pageSize, search, status }),
-    getWarehousesForSelect(),
-  ]);
+  const ordersResult = await getOrders({ page, pageSize, search, status });
 
   return (
     <div className="space-y-6">
@@ -39,7 +35,6 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
 
       <OrdersTable
         data={ordersResult.items}
-        warehouses={warehouses}
         pageCount={ordersResult.pagination.totalPages}
         currentPage={ordersResult.pagination.page}
         pageSize={ordersResult.pagination.pageSize}

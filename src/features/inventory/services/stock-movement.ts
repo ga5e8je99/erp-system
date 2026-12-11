@@ -8,6 +8,12 @@ export interface SingleMovementParams {
   warehouseId: string;
   type: StockMovementType;
   quantity: number | Prisma.Decimal;
+  /**
+   * Unit cost to snapshot on the movement. Defaults to the product's current
+   * weighted average cost at the moment the movement is created. Receipts pass
+   * the actual purchase cost so the snapshot reflects what was paid.
+   */
+  unitCost?: number | Prisma.Decimal | null;
   referenceType?: string;
   referenceId?: string;
   note?: string;
@@ -77,6 +83,7 @@ async function recordStockMovementCore(
     warehouseId,
     type,
     quantity,
+    unitCost,
     referenceType,
     referenceId,
     note,
@@ -91,7 +98,7 @@ async function recordStockMovementCore(
   // Check product exists and tracks stock
   const product = await client.product.findUnique({
     where: { id: productId },
-    select: { id: true, name: true, trackStock: true, deletedAt: true },
+    select: { id: true, name: true, trackStock: true, costPrice: true, deletedAt: true },
   });
 
   if (!product || product.deletedAt) {
@@ -173,6 +180,13 @@ async function recordStockMovementCore(
     },
   });
 
+  // Cost snapshot: explicit cost when the caller knows it (receipts), otherwise the
+  // product's weighted average cost at this instant.
+  const costSnapshot =
+    unitCost === null || unitCost === undefined
+      ? Number(product.costPrice)
+      : Number(unitCost);
+
   // Create StockMovement record
   const movement = await client.stockMovement.create({
     data: {
@@ -180,6 +194,7 @@ async function recordStockMovementCore(
       warehouseId,
       type,
       quantity: new Prisma.Decimal(numQty),
+      unitCost: new Prisma.Decimal(costSnapshot),
       referenceType: referenceType ?? null,
       referenceId: referenceId ?? null,
       note: note ?? null,

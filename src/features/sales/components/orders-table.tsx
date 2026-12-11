@@ -34,14 +34,6 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Label } from "@/components/ui/label";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { OrderFormDialog } from "./order-form-dialog";
 import {
@@ -67,7 +59,6 @@ export interface OrderTableRow {
 
 interface OrdersTableProps {
   data: OrderTableRow[];
-  warehouses: { id: string; name: string; code: string }[];
   pageCount: number;
   currentPage: number;
   pageSize: number;
@@ -76,7 +67,6 @@ interface OrdersTableProps {
 
 export function OrdersTable({
   data,
-  warehouses,
   pageCount,
   totalRecords,
 }: OrdersTableProps) {
@@ -88,9 +78,6 @@ export function OrdersTable({
   const [cancelTarget, setCancelTarget] = React.useState<OrderTableRow | null>(null);
   const [deleteTarget, setDeleteTarget] = React.useState<OrderTableRow | null>(null);
   const [convertToInvoiceTarget, setConvertToInvoiceTarget] = React.useState<OrderTableRow | null>(null);
-  const [selectedWarehouseId, setSelectedWarehouseId] = React.useState(
-    warehouses[0]?.id || ""
-  );
   const [isProcessing, setIsProcessing] = React.useState(false);
 
   const handleConfirmOrder = async () => {
@@ -132,15 +119,11 @@ export function OrdersTable({
   };
 
   const handleConvertToInvoice = async () => {
-    if (!convertToInvoiceTarget || !selectedWarehouseId) {
-      toast.error("يرجى اختيار مستودع الصرف");
-      return;
-    }
+    if (!convertToInvoiceTarget) return;
     setIsProcessing(true);
     try {
       const res = await convertOrderToInvoiceAction({
         orderId: convertToInvoiceTarget.id,
-        warehouseId: selectedWarehouseId,
       });
       if (res.ok) {
         toast.success(`تم إنشاء فاتورة المبيعات بنجاح برقم ${res.data.invoiceNumber}`);
@@ -278,10 +261,7 @@ export function OrdersTable({
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => {
-                    setSelectedWarehouseId(warehouses[0]?.id || "");
-                    setConvertToInvoiceTarget(order);
-                  }}
+                  onClick={() => setConvertToInvoiceTarget(order)}
                   className="h-8 text-xs flex items-center gap-1 text-primary hover:bg-primary/10"
                 >
                   <FileCheck className="h-3.5 w-3.5" />
@@ -332,7 +312,7 @@ export function OrdersTable({
         },
       },
     ],
-    [t, router, warehouses]
+    [t, router]
   );
 
   return (
@@ -385,7 +365,7 @@ export function OrdersTable({
         isLoading={isProcessing}
       />
 
-      {/* Convert to Invoice Warehouse Selection Dialog */}
+      {/* Convert delivered quantity to invoice */}
       <Dialog
         open={Boolean(convertToInvoiceTarget)}
         onOpenChange={(open) => !open && setConvertToInvoiceTarget(null)}
@@ -394,30 +374,17 @@ export function OrdersTable({
           <DialogHeader>
             <DialogTitle>{t("convertToInvoice")}</DialogTitle>
             <DialogDescription>
-              إنشاء فاتورة مبيعات جديدة مرتبطة بأمر البيع {convertToInvoiceTarget?.orderNumber}.
-              يرجى اختيار مستودع الصرف:
+              إنشاء فاتورة مبيعات للكميات المسلمة غير المفوترة من أمر البيع{" "}
+              {convertToInvoiceTarget?.orderNumber}. البضاعة صُرفت بالفعل عبر إشعارات
+              التسليم، ولا يتم خصم مخزون مرة أخرى.
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-3 py-2">
-            <Label htmlFor="dispatch-warehouse">مستودع الصرف *</Label>
-            <Select
-              value={selectedWarehouseId}
-              onValueChange={(val) => {
-                if (val) setSelectedWarehouseId(val);
-              }}
-            >
-              <SelectTrigger id="dispatch-warehouse">
-                <SelectValue placeholder="اختر مستودع الصرف..." />
-              </SelectTrigger>
-              <SelectContent>
-                {warehouses.map((w) => (
-                  <SelectItem key={w.id} value={w.id}>
-                    {w.name} ({w.code})
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          <div className="space-y-2 py-2 text-xs text-muted-foreground">
+            <p>
+              لإصدار الفاتورة يجب أن يكون هناك كميات مسلمة. إذا لم يتم تسليم أي كمية بعد،
+              أنشئ إشعار تسليم أولاً من صفحة أمر البيع.
+            </p>
           </div>
 
           <DialogFooter className="gap-2 sm:gap-0">

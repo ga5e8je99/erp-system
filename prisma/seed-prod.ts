@@ -349,6 +349,7 @@ export async function seedProductionEssentials() {
     { code: "2110", name: "حسابات الموردين (دائنون)", type: "LIABILITY", isPostable: true, parentCode: "2100" },
     { code: "2120", name: "أمانات ضريبة القيمة المضافة", type: "LIABILITY", isPostable: true, parentCode: "2100" },
     { code: "2130", name: "مستحقات الرواتب والأجور", type: "LIABILITY", isPostable: true, parentCode: "2100" },
+    { code: "2140", name: "بضاعة مستلمة غير مفوترة (GRNI)", type: "LIABILITY", isPostable: true, parentCode: "2100" },
 
     // 3000 - حقوق الملكية
     { code: "3000", name: "حقوق الملكية", type: "EQUITY", isPostable: false, parentCode: null },
@@ -363,6 +364,7 @@ export async function seedProductionEssentials() {
     // 5000 - تكلفة البضاعة المباعة
     { code: "5000", name: "تكلفة البضاعة المباعة", type: "EXPENSE", isPostable: false, parentCode: null },
     { code: "5100", name: "تكلفة المبيعات", type: "EXPENSE", isPostable: true, parentCode: "5000" },
+    { code: "5110", name: "فروقات أسعار الشراء (PPV)", type: "EXPENSE", isPostable: true, parentCode: "5000" },
 
     // 6000 - المصروفات التشغيلية
     { code: "6000", name: "المصروفات التشغيلية", type: "EXPENSE", isPostable: false, parentCode: null },
@@ -405,6 +407,8 @@ export async function seedProductionEssentials() {
         salesAccountId: accountIds["4100"] || null,
         cogsAccountId: accountIds["5100"] || null,
         inventoryAccountId: accountIds["1140"] || null,
+        grniAccountId: accountIds["2140"] || null,
+        ppvAccountId: accountIds["5110"] || null,
         taxAccountId: accountIds["2120"] || null,
         cashAccountId: accountIds["1110"] || null,
         bankAccountId: accountIds["1120"] || null,
@@ -484,6 +488,7 @@ export async function seedProductionEssentials() {
     { type: "CUSTOMER_PAYMENT", prefix: "CPAY" },
     { type: "SUPPLIER_PAYMENT", prefix: "SPAY" },
     { type: "SALES_RETURN", prefix: "SRTN" },
+    { type: "DELIVERY_NOTE", prefix: "DN" },
     { type: "PURCHASE_RETURN", prefix: "PRTN" },
     { type: "JOURNAL_ENTRY", prefix: "JRN" },
     { type: "EXPENSE", prefix: "EXP" },

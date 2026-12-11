@@ -7,7 +7,7 @@ import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/rbac";
 import { logAudit } from "@/lib/audit";
 import { Prisma, SalesInvoiceStatus } from "@prisma/client";
-import { toSafeError } from "@/lib/safe-error";
+import { toDomainErrorMessage, toSafeError } from "@/lib/safe-error";
 import {
   salesInvoiceSchema,
   type SalesInvoiceInput,
@@ -18,10 +18,67 @@ import {
   issueSalesInvoiceTransaction,
   voidSalesInvoiceTransaction,
 } from "../services/sales-service";
+import {
+  assertInvoiceWithinDelivered,
+  getOrderFulfilment,
+} from "../services/order-fulfilment";
 
 export type ActionResult<T = unknown> =
   | { ok: true; data: T }
   | { ok: false; error: string; fieldErrors?: Record<string, string[]> };
+
+/**
+ * Order-linked invoices may only bill quantity that was delivered and not already
+ * billed. Delivery-line references are checked against the same order so an invoice
+ * cannot claim cost from another order's dispatch.
+ */
+async function assertOrderLinkedInvoiceLines(
+  orderId: string,
+  items: Array<{
+    productId: string;
+    quantity: number;
+    orderItemId?: string;
+    deliveryNoteItemId?: string;
+  }>,
+  excludeInvoiceId?: string
+) {
+  const fulfilment = await getOrderFulfilment(db, orderId, { excludeInvoiceId });
+  assertInvoiceWithinDelivered(
+    fulfilment,
+    items.map((item) => ({
+      orderItemId: item.orderItemId,
+      quantity: item.quantity,
+    }))
+  );
+
+  for (const item of items) {
+    if (!item.deliveryNoteItemId) continue;
+
+    const deliveryLine = await db.deliveryNoteItem.findUnique({
+      where: { id: item.deliveryNoteItemId },
+      select: {
+        id: true,
+        quantity: true,
+        orderItemId: true,
+        deliveryNote: { select: { orderId: true } },
+      },
+    });
+
+    if (!deliveryLine || deliveryLine.deliveryNote.orderId !== orderId) {
+      throw new Error("DELIVERY_LINE_NOT_FOUND: بند التسليم المحدد لا يخص أمر البيع هذا");
+    }
+
+    if (deliveryLine.orderItemId !== item.orderItemId) {
+      throw new Error("DELIVERY_LINE_MISMATCH: بند التسليم المحدد لا يطابق بند أمر البيع");
+    }
+
+    if (item.quantity - Number(deliveryLine.quantity) > 0.009) {
+      throw new Error(
+        "INVOICE_EXCEEDS_DELIVERY_LINE: الكمية المفوترة أكبر من الكمية المسجلة في إشعار التسليم"
+      );
+    }
+  }
+}
 
 export async function createInvoiceAction(
   input: SalesInvoiceInput
@@ -44,6 +101,10 @@ export async function createInvoiceAction(
 
     const warehouse = await db.warehouse.findUnique({ where: { id: data.warehouseId } });
     if (!warehouse) return { ok: false, error: "WAREHOUSE_NOT_FOUND" };
+
+    if (data.orderId) {
+      await assertOrderLinkedInvoiceLines(data.orderId, data.items);
+    }
 
     // Calculate document totals with header-level discount
     const calc = calculateDocumentTotals({
@@ -84,6 +145,8 @@ export async function createInvoiceAction(
               const lineCalc = calc.items[idx];
               return {
                 productId: item.productId,
+                orderItemId: item.orderItemId || null,
+                deliveryNoteItemId: item.deliveryNoteItemId || null,
                 quantity: new Prisma.Decimal(item.quantity),
                 unitPrice: new Prisma.Decimal(item.unitPrice),
                 discount: new Prisma.Decimal(item.discount || 0),
@@ -121,7 +184,7 @@ export async function createInvoiceAction(
     logger.error({ err: error }, "createInvoiceAction error:");
     return {
       ok: false,
-      error: toSafeError(error, "INTERNAL_ERROR"),
+      error: toDomainErrorMessage(error) ?? toSafeError(error, "INTERNAL_ERROR"),
     };
   }
 }
@@ -167,6 +230,10 @@ export async function updateInvoiceAction(
       })),
     });
 
+    if (existing.orderId) {
+      await assertOrderLinkedInvoiceLines(existing.orderId, data.items, existing.id);
+    }
+
     const updated = await db.$transaction(async (tx) => {
       await tx.salesInvoiceItem.deleteMany({ where: { invoiceId: id } });
 
@@ -186,6 +253,8 @@ export async function updateInvoiceAction(
               const lineCalc = calc.items[idx];
               return {
                 productId: item.productId,
+                orderItemId: item.orderItemId || null,
+                deliveryNoteItemId: item.deliveryNoteItemId || null,
                 quantity: new Prisma.Decimal(item.quantity),
                 unitPrice: new Prisma.Decimal(item.unitPrice),
                 discount: new Prisma.Decimal(item.discount || 0),
@@ -221,7 +290,7 @@ export async function updateInvoiceAction(
     logger.error({ err: error }, "updateInvoiceAction error:");
     return {
       ok: false,
-      error: toSafeError(error, "INTERNAL_ERROR"),
+      error: toDomainErrorMessage(error) ?? toSafeError(error, "INTERNAL_ERROR"),
     };
   }
 }
@@ -309,7 +378,7 @@ export async function issueInvoiceAction(params: {
     logger.error({ err: error }, "issueInvoiceAction error:");
     return {
       ok: false,
-      error: toSafeError(error, "INTERNAL_ERROR"),
+      error: toDomainErrorMessage(error) ?? toSafeError(error, "INTERNAL_ERROR"),
     };
   }
 }
@@ -352,7 +421,7 @@ export async function voidInvoiceAction(params: {
     logger.error({ err: error }, "voidInvoiceAction error:");
     return {
       ok: false,
-      error: toSafeError(error, "INTERNAL_ERROR"),
+      error: toDomainErrorMessage(error) ?? toSafeError(error, "INTERNAL_ERROR"),
     };
   }
 }

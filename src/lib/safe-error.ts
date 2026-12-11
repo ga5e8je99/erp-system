@@ -26,6 +26,19 @@ export const KNOWN_SAFE_CODES = new Set([
 ]);
 
 /**
+ * Returns the message of an error that begins with an application error code, such as
+ * "DELIVERY_EXCEEDS_ORDER: الكمية المطلوبة ...". Those messages are written for the
+ * user in the server services and carry no SQL, stack or schema detail, so actions can
+ * surface them instead of collapsing every business rule into INTERNAL_ERROR.
+ * Returns null for anything else.
+ */
+export function toDomainErrorMessage(error: unknown): string | null {
+  if (!(error instanceof Error)) return null;
+  const match = /^([A-Z][A-Z0-9_]{2,}):/.exec(error.message);
+  return match ? error.message : null;
+}
+
+/**
  * Maps known application, authorization, and database errors to clean, safe error codes.
  * Logs unexpected errors via Pino and returns a safe fallback code, never leaking
  * raw error messages, stack traces, or SQL schema details to the client.

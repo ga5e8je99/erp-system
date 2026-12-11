@@ -4,6 +4,13 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   Dialog,
   DialogContent,
   DialogHeader,
@@ -43,6 +50,12 @@ export function PurchaseInvoiceFormDialog({
   const isEditing = Boolean(invoice?.id);
 
   const [supplierId, setSupplierId] = React.useState<string>("");
+  const [poId, setPoId] = React.useState<string>("");
+  const [receiptId, setReceiptId] = React.useState<string>("");
+  const [matchOptions, setMatchOptions] = React.useState<{
+    orders: Array<{ id: string; poNumber: string }>;
+    receipts: Array<{ id: string; receiptNumber: string; poId: string | null; outstandingQuantity: number }>;
+  }>({ orders: [], receipts: [] });
   const [dueDate, setDueDate] = React.useState<string>("");
   const [notes, setNotes] = React.useState<string>("");
   const [discount, setDiscount] = React.useState<number>(0);
@@ -53,6 +66,8 @@ export function PurchaseInvoiceFormDialog({
     if (open) {
       if (invoice) {
         setSupplierId(invoice.supplierId);
+        setPoId(invoice.poId || "");
+        setReceiptId(invoice.receiptId || "");
         setDueDate(
           new Date(invoice.dueDate).toISOString().split("T")[0]
         );
@@ -73,6 +88,8 @@ export function PurchaseInvoiceFormDialog({
         );
       } else {
         setSupplierId("");
+        setPoId("");
+        setReceiptId("");
         // Default due date: +30 days
         const d = new Date();
         d.setDate(d.getDate() + 30);
@@ -111,6 +128,33 @@ export function PurchaseInvoiceFormDialog({
     }
   }, []);
 
+  React.useEffect(() => {
+    async function loadMatchOptions() {
+      if (!open || !supplierId) {
+        setMatchOptions({ orders: [], receipts: [] });
+        return;
+      }
+      try {
+        const res = await fetch(
+          `/api/purchasing/match-options?supplierId=${encodeURIComponent(supplierId)}`
+        );
+        if (!res.ok) return;
+        const data = await res.json();
+        setMatchOptions({
+          orders: data.orders || [],
+          receipts: data.receipts || [],
+        });
+      } catch {
+        setMatchOptions({ orders: [], receipts: [] });
+      }
+    }
+    loadMatchOptions();
+  }, [open, supplierId]);
+
+  const visibleReceipts = poId
+    ? matchOptions.receipts.filter((receipt) => receipt.poId === poId)
+    : matchOptions.receipts;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -134,6 +178,8 @@ export function PurchaseInvoiceFormDialog({
     try {
       const payload = {
         supplierId,
+        poId: poId || null,
+        receiptId: receiptId || null,
         dueDate,
         discount,
         notes: notes || null,
@@ -218,6 +264,56 @@ export function PurchaseInvoiceFormDialog({
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
               />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label>{t("matchedOrder")}</Label>
+              <Select
+                value={poId || "none"}
+                onValueChange={(val) => {
+                  const next = !val || val === "none" ? "" : val;
+                  setPoId(next);
+                  setReceiptId("");
+                }}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder={t("noMatchedOrder")} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">{t("noMatchedOrder")}</SelectItem>
+                  {matchOptions.orders.map((order) => (
+                    <SelectItem key={order.id} value={order.id}>
+                      {order.poNumber}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-[11px] text-muted-foreground">{t("matchedOrderHint")}</p>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label>{t("matchedReceipt")}</Label>
+              <Select
+                value={receiptId || "none"}
+                onValueChange={(val) =>
+                  setReceiptId(!val || val === "none" ? "" : val)
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder={t("noMatchedReceipt")} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">{t("noMatchedReceipt")}</SelectItem>
+                  {visibleReceipts.map((receipt) => (
+                    <SelectItem key={receipt.id} value={receipt.id}>
+                      {receipt.receiptNumber}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-[11px] text-muted-foreground">{t("matchedReceiptHint")}</p>
             </div>
           </div>
 

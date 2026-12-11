@@ -43,6 +43,33 @@ npm run brand:check
 
 ---
 
+## 1b. Read this before editing any translation
+
+**The repo carries two live message bundles and they are not the same copy:**
+
+| Folder | Who reads it |
+| --- | --- |
+| `src/messages/ar.json`, `src/messages/en.json` | the running app (`src/i18n/request.ts`) |
+| `messages/ar.json`, `messages/en.json` | the i18n completeness test (`src/lib/__tests__/i18n-keys.test.ts`) |
+
+**Both pairs must stay identical.** Editing only one of them gives you a screen
+that still shows the old text, or a green test suite that proves nothing. Change
+both, then run `npm test`. After any merge or rebase, check they still match:
+
+```bash
+diff messages/ar.json src/messages/ar.json && diff messages/en.json src/messages/en.json
+```
+
+Both diffs must be empty. When resolving a merge in these four files, resolve by
+key path and take the union of keys; never resolve by taking one side whole.
+
+Branding does not depend on either copy: product names are injected at request
+time from `src/branding/brand.config.ts` (`src/branding/messages.ts`), so a
+rebrand does not need a translation edit. This duplication only bites when you
+add or change a *label*.
+
+---
+
 ## 2. Cut the instance (checklist)
 
 ### 2.1 Copy the repo

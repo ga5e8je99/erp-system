@@ -10,6 +10,9 @@ export default getRequestConfig(async ({ requestLocale }) => {
     locale = routing.defaultLocale;
   }
 
+  // NOTE: this reads src/messages/*.json. The root messages/*.json is a second
+  // copy read by src/lib/__tests__/i18n-keys.test.ts. Edit both when changing a
+  // label, or the app and the test will disagree. See docs/WHITE-LABEL.md.
   const messages = (await import(`@/messages/${locale}.json`)).default;
 
   return {

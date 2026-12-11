@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { brand } from "@/branding";
 import { FullCompanySettingsInput } from "../schemas";
 
 export async function getCompanySettings() {
@@ -20,11 +21,11 @@ export async function getCompanySettings() {
   if (!settings) {
     settings = await db.companySettings.create({
       data: {
-        name: "شركة مسار للتجارة والتوزيع",
-        currency: "SAR",
-        currencySymbol: "ر.س",
-        decimalPlaces: 2,
-        defaultTaxRate: 14.0,
+        name: brand.company.name.ar,
+        currency: brand.locale.currency,
+        currencySymbol: brand.locale.currencySymbol.ar,
+        decimalPlaces: brand.locale.decimalPlaces,
+        defaultTaxRate: brand.locale.defaultTaxRate,
       },
       include: {
         arAccount: { select: { id: true, code: true, name: true } },

@@ -7,7 +7,7 @@ import { AgingReportView } from "@/features/accounting/components/aging-report-v
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("accounting.reports");
   return {
-    title: `${t("agingTitle")} | Masar ERP`,
+    title: `${t("agingTitle")}`,
   };
 }
 

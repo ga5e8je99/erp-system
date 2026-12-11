@@ -20,10 +20,10 @@ export async function generateMetadata({
 }: EmployeeDetailPageProps): Promise<Metadata> {
   const { id } = await params;
   const employee = await getEmployeeById(id);
-  if (!employee) return { title: "الموظف غير موجود | Masar ERP" };
+  if (!employee) return { title: "الموظف غير موجود" };
 
   return {
-    title: `${employee.fullName} (${employee.code}) | Masar ERP`,
+    title: `${employee.fullName} (${employee.code})`,
     description: `ملف الموظف وبيانات الحضور والإجازات والرواتب`,
   };
 }

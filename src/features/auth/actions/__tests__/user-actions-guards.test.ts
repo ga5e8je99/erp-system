@@ -55,7 +55,7 @@ function mockExistingUser(overrides: Partial<{ id: string; roleId: string; isAct
   const user = {
     id: "u-target",
     name: "Target User",
-    email: "target@masar.local",
+    email: "target@example.test",
     roleId: SALES_ROLE,
     locale: "ar",
     isActive: true,
@@ -72,7 +72,7 @@ function mockExistingUser(overrides: Partial<{ id: string; roleId: string; isAct
 
 const validUpdate = {
   name: "Target User",
-  email: "target@masar.local",
+  email: "target@example.test",
   locale: "ar" as const,
   isActive: true,
 };

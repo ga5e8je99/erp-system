@@ -5,7 +5,7 @@ import { PurchasesBySupplierView } from "@/features/reports/components/purchases
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "تقرير المشتريات حسب المورد | Masar ERP",
+  title: "تقرير المشتريات حسب المورد",
 };
 
 interface PageProps {

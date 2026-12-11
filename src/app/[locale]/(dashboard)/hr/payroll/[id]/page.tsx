@@ -18,10 +18,10 @@ export async function generateMetadata({
 }: PayrollRunDetailPageProps): Promise<Metadata> {
   const { id } = await params;
   const run = await getPayrollRunById(id);
-  if (!run) return { title: "مسير الرواتب غير موجود | Masar ERP" };
+  if (!run) return { title: "مسير الرواتب غير موجود" };
 
   return {
-    title: `مسير رواتب ${run.runNumber} (${run.month}/${run.year}) | Masar ERP`,
+    title: `مسير رواتب ${run.runNumber} (${run.month}/${run.year})`,
     description: `مراجعة واعتماد وصرف مسير الرواتب الشهري`,
   };
 }

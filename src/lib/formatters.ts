@@ -1,4 +1,5 @@
 import { Decimal } from "@prisma/client/runtime/library";
+import { brand } from "@/branding";
 
 export interface FormatOptions {
   currency?: string;
@@ -17,8 +18,8 @@ export interface CompanySettingsFormatConfig {
 
 // Global active settings cache (fallback defaults)
 let activeSettings: CompanySettingsFormatConfig = {
-  currency: "SAR",
-  currencySymbol: "ر.س",
+  currency: brand.locale.currency,
+  currencySymbol: brand.locale.currencySymbol.ar,
   decimalPlaces: 2,
   useArabicIndicDigits: false,
 };
@@ -59,8 +60,8 @@ export function formatCurrency(
   const decimals = options.decimals ?? mergedSettings.decimalPlaces ?? 2;
   const useArabicIndic = options.useArabicIndicDigits ?? mergedSettings.useArabicIndicDigits ?? false;
   const numberingSystem = useArabicIndic ? "arab" : "latn";
-  const locale = options.locale || "ar-EG";
-  const currency = options.currency || mergedSettings.currency || "SAR";
+  const locale = options.locale || brand.locale.numberLocale.ar;
+  const currency = options.currency || mergedSettings.currency || brand.locale.currency;
 
   try {
     return new Intl.NumberFormat(locale, {
@@ -96,7 +97,7 @@ export function formatQuantity(
   const decimals = options.decimals !== undefined ? options.decimals : (numericQty % 1 === 0 ? 0 : 2);
   const useArabicIndic = options.useArabicIndicDigits ?? mergedSettings.useArabicIndicDigits ?? false;
   const numberingSystem = useArabicIndic ? "arab" : "latn";
-  const locale = options.locale || "ar-EG";
+  const locale = options.locale || brand.locale.numberLocale.ar;
 
   return new Intl.NumberFormat(locale, {
     numberingSystem,
@@ -119,7 +120,7 @@ export function formatPercent(
   const decimals = options.decimals ?? 0;
   const useArabicIndic = options.useArabicIndicDigits ?? mergedSettings.useArabicIndicDigits ?? false;
   const numberingSystem = useArabicIndic ? "arab" : "latn";
-  const locale = options.locale || "ar-EG";
+  const locale = options.locale || brand.locale.numberLocale.ar;
 
   const formattedNum = new Intl.NumberFormat(locale, {
     numberingSystem,
@@ -163,7 +164,7 @@ export function formatNumber(
   const decimals = options.decimals ?? 2;
   const useArabicIndic = options.useArabicIndicDigits ?? mergedSettings.useArabicIndicDigits ?? false;
   const numberingSystem = useArabicIndic ? "arab" : "latn";
-  const locale = options.locale || "ar-EG";
+  const locale = options.locale || brand.locale.numberLocale.ar;
 
   return new Intl.NumberFormat(locale, {
     numberingSystem,

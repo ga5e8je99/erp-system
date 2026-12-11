@@ -1,4 +1,5 @@
 import pino from "pino";
+import { brand, brandProductName } from "@/branding";
 
 const isProduction = process.env.NODE_ENV === "production";
 const logLevel = process.env.LOG_LEVEL || (isProduction ? "info" : "debug");
@@ -6,7 +7,7 @@ const logLevel = process.env.LOG_LEVEL || (isProduction ? "info" : "debug");
 export const logger = pino({
   level: logLevel,
   base: {
-    app: "masar-erp",
+    app: `${brand.slug}-erp`,
     env: process.env.NODE_ENV || "development",
   },
   timestamp: pino.stdTimeFunctions.isoTime,
@@ -66,7 +67,7 @@ export async function reportError(
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          text: `🚨 [Masar ERP Error] ${err.name}: ${err.message}`,
+          text: `🚨 [${brandProductName("en")} Error] ${err.name}: ${err.message}`,
           details: errorPayload,
         }),
       });

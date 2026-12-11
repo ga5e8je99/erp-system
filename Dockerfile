@@ -18,14 +18,18 @@ RUN npm ci
 # -----------------------------------------------------------------------------
 FROM base AS builder
 WORKDIR /app
+
+# Brand slug for this deployment (matches brand.slug in src/branding/brand.config.ts).
+# Only used for throwaway build-time values; real config comes from the runtime env.
+ARG APP_SLUG=masar
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
 ENV NEXT_PHASE=phase-production-build
-ENV DATABASE_URL="postgresql://postgres:postgres@localhost:5432/masar_erp"
-ENV AUTH_SECRET="masar-erp-build-secret-key-at-least-32-chars-long"
+ENV DATABASE_URL="postgresql://postgres:postgres@localhost:5432/${APP_SLUG}_erp"
+ENV AUTH_SECRET="${APP_SLUG}-erp-build-secret-key-at-least-32-chars-long"
 
 RUN npx prisma generate
 RUN npm run build

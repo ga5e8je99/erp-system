@@ -33,6 +33,27 @@
 
 ## 🏛️ System Architecture
 
+## 🏷️ White-label / multiple client instances
+
+This repo can be deployed as several separate products, each with its own
+repository, server and demo. Everything that differs between clients lives in
+`src/branding/`:
+
+- `src/branding/brand.config.ts` — product name, logo, colours, currency, tax
+  label and rate, email sender, company profile and branches
+- `src/branding/demo-dataset.ts` — the demo catalogue, customers, suppliers and staff
+- `public/brand/` — logo, favicon and PWA icons
+
+Cutting a new client: **[docs/WHITE-LABEL.md](docs/WHITE-LABEL.md)**.
+Taking upstream fixes into a client instance: **[docs/UPSTREAM-SYNC.md](docs/UPSTREAM-SYNC.md)**.
+
+```bash
+npm run brand:check        # fails if a product name leaked back into app code
+npm run sync:upstream      # merge upstream fixes into a client instance
+```
+
+---
+
 Masar ERP is architected around strict **ACID transactional boundaries**, database-level concurrency protection, and edge-compatible security middleware:
 
 ```mermaid

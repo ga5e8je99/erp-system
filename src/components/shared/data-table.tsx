@@ -55,6 +55,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
 import { clampPagination, ALLOWED_PAGE_SIZES } from "@/lib/pagination";
+import { brandFile } from "@/branding";
 
 export interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -84,7 +85,7 @@ export function DataTable<TData, TValue>({
   enableRowSelection = true,
   enableColumnVisibility = true,
   enableExport = true,
-  exportFilename = "masar-export",
+  exportFilename,
   exportData,
   bulkActions,
   filterSlot,
@@ -225,7 +226,7 @@ export function DataTable<TData, TValue>({
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.setAttribute("download", `${exportFilename}-${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute("download", `${exportFilename ?? brandFile("export")}-${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

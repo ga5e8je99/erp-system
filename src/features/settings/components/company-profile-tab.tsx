@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Upload, Building2, Loader2 } from "lucide-react";
 import { useLocale } from "next-intl";
 import { toast } from "sonner";
+import { brand } from "@/branding";
 
 interface CompanyProfileTabProps {
   form: UseFormReturn<FullCompanySettingsInput>;
@@ -121,7 +122,7 @@ export function CompanyProfileTab({ form }: CompanyProfileTabProps) {
             </Label>
             <Input
               {...form.register("name")}
-              placeholder="شركة مسار للتجارة والتوزيع"
+              placeholder={brand.company.name.ar}
               className="text-xs h-9"
             />
             {form.formState.errors.name && (
@@ -137,7 +138,7 @@ export function CompanyProfileTab({ form }: CompanyProfileTabProps) {
             </Label>
             <Input
               {...form.register("commercialRegister")}
-              placeholder="1010123456"
+              placeholder={brand.company.commercialRegister ?? ""}
               className="text-xs h-9"
             />
           </div>
@@ -148,7 +149,7 @@ export function CompanyProfileTab({ form }: CompanyProfileTabProps) {
             </Label>
             <Input
               {...form.register("taxNumber")}
-              placeholder="300123456700003"
+              placeholder={brand.company.taxNumber ?? ""}
               className="text-xs h-9"
             />
           </div>
@@ -159,7 +160,7 @@ export function CompanyProfileTab({ form }: CompanyProfileTabProps) {
             </Label>
             <Input
               {...form.register("phone")}
-              placeholder="+20 100 000 0000"
+              placeholder={brand.company.phone ?? ""}
               className="text-xs h-9"
             />
           </div>
@@ -171,7 +172,7 @@ export function CompanyProfileTab({ form }: CompanyProfileTabProps) {
             <Input
               type="email"
               {...form.register("email")}
-              placeholder="info@masar-erp.com"
+              placeholder={brand.company.email ?? ""}
               className="text-xs h-9"
             />
           </div>
@@ -182,7 +183,7 @@ export function CompanyProfileTab({ form }: CompanyProfileTabProps) {
             </Label>
             <Input
               {...form.register("website")}
-              placeholder="https://masar-erp.com"
+              placeholder={brand.company.website ?? ""}
               className="text-xs h-9"
             />
           </div>
@@ -193,7 +194,7 @@ export function CompanyProfileTab({ form }: CompanyProfileTabProps) {
             </Label>
             <Input
               {...form.register("address")}
-              placeholder="القاهرة، مصر"
+              placeholder={brand.company.address.ar}
               className="text-xs h-9"
             />
           </div>

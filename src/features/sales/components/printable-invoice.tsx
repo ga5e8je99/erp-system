@@ -3,7 +3,8 @@
 import * as React from "react";
 import { Printer, ArrowRight, QrCode } from "lucide-react";
 import { useRouter } from "@/i18n/routing";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { brandDocumentFallbacks, brandNumberLocale, brandProductName, brandTaxLabel } from "@/branding";
 import { Button } from "@/components/ui/button";
 import { generateZatcaTLV, generateQrDataUrl } from "@/lib/zatca";
 
@@ -60,12 +61,14 @@ export function PrintableInvoice({
 }: PrintableInvoiceProps) {
   const router = useRouter();
   const t = useTranslations("sales.invoices.printable");
+  const locale = useLocale();
+  const doc = brandDocumentFallbacks(locale);
 
-  const companyName = companySettings?.name || "شركة مسار للتجارة والتوزيع ذ.م.م";
-  const companyTaxNumber = companySettings?.taxNumber || "300098765400003";
-  const companyAddress = companySettings?.address || "المملكة العربية السعودية - الرياض";
-  const companyPhone = companySettings?.phone || "+966 11 234 5678";
-  const currency = companySettings?.currency || "ر.س";
+  const companyName = companySettings?.name || doc.companyName;
+  const companyTaxNumber = companySettings?.taxNumber || doc.taxNumber;
+  const companyAddress = companySettings?.address || doc.address;
+  const companyPhone = companySettings?.phone || doc.phone;
+  const currency = companySettings?.currency || doc.currency;
 
   const [qrCodeUrl, setQrCodeUrl] = React.useState<string | null>(null);
 
@@ -131,10 +134,7 @@ export function PrintableInvoice({
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-2xl font-black text-teal-800">مسار ERP</span>
-                <span className="text-xs text-slate-500 uppercase tracking-widest">
-                  | Masar Trading
-                </span>
+                <span className="text-2xl font-black text-primary">{brandProductName(locale)}</span>
               </div>
               <h2 className="text-lg font-bold text-slate-800 mt-1">{companyName}</h2>
               <div className="text-xs text-slate-600 space-y-0.5 mt-1">
@@ -145,7 +145,7 @@ export function PrintableInvoice({
             </div>
 
             <div className="text-start sm:text-end space-y-1">
-              <div className="inline-block bg-teal-800 text-white font-bold px-4 py-1.5 rounded text-sm tracking-wide">
+              <div className="inline-block bg-primary text-primary-foreground font-bold px-4 py-1.5 rounded text-sm tracking-wide">
                 {t("taxInvoice")}
               </div>
               <div className="text-xs text-slate-500 font-mono">TAX INVOICE</div>
@@ -158,13 +158,13 @@ export function PrintableInvoice({
               <div className="text-xs text-slate-600">
                 <span>تاريخ الإصدار / Date: </span>
                 <span className="font-mono font-medium">
-                  {new Date(invoice.issueDate).toLocaleDateString("ar-EG")}
+                  {new Date(invoice.issueDate).toLocaleDateString(brandNumberLocale(locale))}
                 </span>
               </div>
               <div className="text-xs text-slate-600">
                 <span>تاريخ الاستحقاق / Due: </span>
                 <span className="font-mono font-medium">
-                  {new Date(invoice.dueDate).toLocaleDateString("ar-EG")}
+                  {new Date(invoice.dueDate).toLocaleDateString(brandNumberLocale(locale))}
                 </span>
               </div>
             </div>
@@ -317,7 +317,7 @@ export function PrintableInvoice({
             )}
 
             <div className="flex justify-between text-slate-600">
-              <span>ضريبة القيمة المضافة / VAT (14%):</span>
+              <span>ضريبة القيمة المضافة / {brandTaxLabel(locale)}:</span>
               <span className="font-mono font-medium">
                 {Number(invoice.tax).toLocaleString(undefined, { minimumFractionDigits: 2 })}{" "}
                 {currency}
@@ -326,7 +326,7 @@ export function PrintableInvoice({
 
             <div className="border-t border-slate-300 pt-2 flex justify-between font-bold text-sm text-slate-900">
               <span>الإجمالي الكلي / Grand Total:</span>
-              <span className="font-mono text-base text-teal-800">
+              <span className="font-mono text-base text-primary">
                 {Number(invoice.total).toLocaleString(undefined, { minimumFractionDigits: 2 })}{" "}
                 {currency}
               </span>

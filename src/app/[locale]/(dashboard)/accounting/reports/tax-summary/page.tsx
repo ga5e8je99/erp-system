@@ -7,7 +7,7 @@ import { TaxSummaryReportView } from "@/features/accounting/components/tax-summa
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("accounting.reports");
   return {
-    title: `${t("taxSummaryTitle")} | Masar ERP`,
+    title: `${t("taxSummaryTitle")}`,
   };
 }
 

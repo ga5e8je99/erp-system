@@ -8,7 +8,7 @@ import { FiscalPeriodsTable } from "@/features/accounting/components/fiscal-peri
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("accounting.periods");
   return {
-    title: `${t("title")} | Masar ERP`,
+    title: `${t("title")}`,
     description: t("description"),
   };
 }

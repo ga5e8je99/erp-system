@@ -10,7 +10,7 @@ import { getWarehouses } from "@/features/inventory/queries/warehouses";
 import { StockMovementType } from "@prisma/client";
 
 export const metadata: Metadata = {
-  title: "سجل حركات المخزون | Masar ERP",
+  title: "سجل حركات المخزون",
 };
 
 interface MovementsPageProps {
